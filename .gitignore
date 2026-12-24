@@ -1,0 +1,20 @@
+bin/
+obj/
+dist/
+*.user
+.DS_Store
+__pycache__/
+
+# local only: other people's mods, renders with game models, tools that read game files, working notes
+/plugins/
+/tools/
+/models/scene.py
+/renders/*
+!/renders/icons/
+!/renders/3_flying.png
+!/renders/5_folded_and_open.png
+/AGENTS.md
+/HANDOFF_PROMPT.md
+/PLAN.md
+/LM50_DESIGN.md
+/TESTING.md

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Game-independent rules and wire format. Compiled into the plugin DLL as source, and tested on its own. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Mafat.Core</RootNamespace>
+  </PropertyGroup>
+</Project>
