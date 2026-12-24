@@ -10,7 +10,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>MafatWeaponsPack</AssemblyName>
     <RootNamespace>MafatWeaponsPack</RootNamespace>
-    <Version>0.4.0</Version>
+    <Version>0.6.0</Version>
     <DebugType>none</DebugType>
     <PathMap>$(MSBuildThisFileDirectory)..=/src</PathMap>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
@@ -27,6 +27,10 @@
   <ItemGroup>
     <Compile Include="../PackCore/*.cs" />
     <EmbeddedResource Include="../models/lm50.mesh" LogicalName="Mafat.lm50.mesh" />
+    <EmbeddedResource Include="../models/firefly.mesh" LogicalName="Mafat.firefly.mesh" />
+    <EmbeddedResource Include="../models/chandelier.mesh" LogicalName="Mafat.chandelier.mesh" />
+    <EmbeddedResource Include="../renders/icons/Chandelier.png" LogicalName="Mafat.icon_chandelier.png" />
+    <EmbeddedResource Include="../renders/icons/Firefly.png" LogicalName="Mafat.icon_firefly.png" />
     <EmbeddedResource Include="../renders/icons/LM-50.png" LogicalName="Mafat.icon_lm50.png" />
     <EmbeddedResource Include="../renders/icons/RQ-4D_A.png" LogicalName="Mafat.icon_rq4d.png" />
   </ItemGroup>

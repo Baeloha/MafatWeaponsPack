@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using UnityEngine;
 
 namespace Mafat
@@ -7,97 +6,44 @@ namespace Mafat
     // The loader runs once. Unity copies the transforms but shares meshes, materials and clips.
     internal sealed class HornetModel
     {
-        private readonly Material[] palette;
         private readonly Vector3[] sockets;
         private readonly (Mesh mesh, Material[] materials) pod, folded;
-        private static Vector3 V(BinaryReader r) => new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
-        private static Quaternion Q(BinaryReader r) => new Quaternion(r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
 
         public HornetModel(GameObject flight)
         {
-            using var r = new BinaryReader(typeof(Plugin).Assembly.GetManifestResourceStream("Mafat.lm50.mesh")
-                ?? throw new InvalidDataException("Missing LM-50 model"));
-            if (r.ReadUInt32() != 0x31464D4C) throw new InvalidDataException("Expected LMF1");
-            sockets = new[] { V(r), V(r) };
-            palette = new Material[r.ReadByte()];
-            var renderer = flight.GetComponent<MeshRenderer>();
-            for (int i = 0; i < palette.Length; i++)
-            {
-                var m = palette[i] = new Material(renderer.sharedMaterial) { name = "Hornet_" + i };
-                var rgb = V(r);
-                var colour = new Color(rgb.x, rgb.y, rgb.z).gamma;
-                foreach (var key in new[] { "_BaseMap", "_MainTex", "_BumpMap", "_MetallicGlossMap" })
-                    if (m.HasProperty(key)) m.SetTexture(key, null);
-                foreach (var key in new[] { "_BaseColor", "_Color" })
-                    if (m.HasProperty(key)) m.SetColor(key, colour);
-                float metal = r.ReadSingle(), smooth = r.ReadSingle();
-                if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", metal);
-                if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smooth);
-            }
-            pod = Read(r, "Pod");
-            folded = Read(r, "Folded");
-            Apply(flight, Read(r, "Body"));
+            using var file = new ModelFile("lm50", 0x31464D4C, 2, flight.GetComponent<MeshRenderer>()); // LMF1
+            sockets = file.Sockets;
+            pod = file.Read("Pod");
+            folded = file.Read("Folded");
+            ModelFile.Apply(flight, file.Read("Body"));
             var visual = flight.AddComponent<HornetVisual>();
-            visual.Prop = Child(flight, "Prop");
-            visual.Prop.localPosition = V(r);
-            int count = r.ReadByte();
+            visual.Prop = ModelFile.Child(flight, "Prop");
+            visual.Prop.localPosition = file.V();
+            int count = file.Data.ReadByte();
             visual.Parts = new Transform[count];
             visual.Folded = new Quaternion[count];
             visual.Open = new Quaternion[count];
             visual.Kinds = new int[count];
             for (int i = 0; i < count; i++)
             {
-                int kind = r.ReadByte();
-                var t = Child(flight, "Panel_" + i);
-                t.localPosition = V(r);
+                int kind = file.Data.ReadByte();
+                var t = ModelFile.Child(flight, "Panel_" + i);
+                t.localPosition = file.V();
                 visual.Parts[i] = t;
                 visual.Kinds[i] = kind;
-                t.localRotation = visual.Folded[i] = Q(r);
-                visual.Open[i] = Q(r);
+                t.localRotation = visual.Folded[i] = file.Q();
+                visual.Open[i] = file.Q();
                 if (kind == 2) t.SetParent(visual.Prop, true);
-                Apply(t.gameObject, Read(r, t.name));
+                ModelFile.Apply(t.gameObject, file.Read(t.name));
             }
-            if (r.BaseStream.Position != r.BaseStream.Length) throw new InvalidDataException("Trailing mesh data");
-        }
-
-        private static Transform Child(GameObject root, string name)
-        {
-            var t = new GameObject(name) { layer = root.layer }.transform;
-            t.SetParent(root.transform, false);
-            t.gameObject.AddComponent<MeshFilter>();
-            t.gameObject.AddComponent<MeshRenderer>();
-            return t;
-        }
-
-        private (Mesh, Material[]) Read(BinaryReader r, string name)
-        {
-            var points = new Vector3[r.ReadUInt16()];
-            var normals = new Vector3[points.Length];
-            for (int i = 0; i < points.Length; i++) { points[i] = V(r); normals[i] = V(r); }
-            var materials = new Material[r.ReadByte()];
-            var mesh = new Mesh { name = "LM50_" + name, vertices = points, normals = normals, subMeshCount = materials.Length };
-            for (int i = 0; i < materials.Length; i++)
-            {
-                materials[i] = palette[r.ReadByte()];
-                var indices = new int[r.ReadInt32()];
-                for (int j = 0; j < indices.Length; j++) indices[j] = r.ReadUInt16();
-                mesh.SetTriangles(indices, i, false);
-            }
-            mesh.RecalculateBounds();
-            return (mesh, materials);
-        }
-
-        private static void Apply(GameObject go, (Mesh mesh, Material[] materials) part)
-        {
-            go.GetComponent<MeshFilter>().sharedMesh = part.mesh;
-            go.GetComponent<MeshRenderer>().sharedMaterials = part.materials;
+            file.CheckEnd();
         }
 
         public void Mount(GameObject root, WeaponInfo info)
         {
             var rack = root.transform.Find("pylon");
             rack.localScale = Vector3.one;
-            Apply(rack.gameObject, pod);
+            ModelFile.Apply(rack.gameObject, pod);
             var rounds = root.GetComponentsInChildren<MountedMissile>(true);
             if (rounds.Length != 2) throw new InvalidOperationException("Expected two mounted missiles");
             var length = HarmonyLib.AccessTools.Field(typeof(MountedMissile), "railLength");
@@ -108,7 +54,7 @@ namespace Mafat
                 speed.SetValue(rounds[i], 25f);
                 rounds[i].info = info;
                 rounds[i].transform.localPosition = sockets[i];
-                Apply(rounds[i].gameObject, folded);
+                ModelFile.Apply(rounds[i].gameObject, folded);
             }
         }
     }

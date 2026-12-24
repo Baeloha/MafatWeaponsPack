@@ -10,7 +10,7 @@ namespace Mafat
 {
     public struct ReconMessage { public byte[] Data; }
 
-    /// <summary>Host → own team: where each drone circles. Only players who said hello get messages.</summary>
+    /// <summary>Host → own team: where each drone circles; burning Fireflies go to everyone. Only players who said hello get messages.</summary>
     internal static class Net
     {
         private const int MaxBytes = 256;
@@ -139,18 +139,32 @@ namespace Mafat
                     Id = h.Missile.persistentID.Id, X = h.Point.x, Z = h.Point.z, Radius = Hornet.SearchRadius, Footprint = 1f, Hornet = true, TimeLeft = h.Task.TimeLeft
                 }, myHq);
             }
+            foreach (var f in FireflySeeker.All)
+            {
+                if (f == null || f.Missile == null || f.Missile.disabled) continue;
+                Share(f.Missile, new DroneInfo
+                {
+                    Id = f.Missile.persistentID.Id, State = f.Task.Burning ? DroneState.OnStation : DroneState.Transit,
+                    X = f.Point.x, Z = f.Point.z, Radius = Firefly.Radius, Footprint = 1f, Flare = true, TimeLeft = f.Task.TimeLeft
+                }, myHq, f.Task.Burning);
+            }
         }
 
-        private static void Share(Unit unit, DroneInfo info, FactionHQ? myHq)
+        /// <param name="everyone">also the other side, marked as not theirs</param>
+        private static void Share(Unit unit, DroneInfo info, FactionHQ? myHq, bool everyone = false)
         {
             if (unit.NetworkHQ == null) return;
+            var other = info;
+            other.Enemy = true;
             if (myHq != null && myHq == unit.NetworkHQ) TeamMap.Receive(info);
-            byte[]? data = null;
+            else if (myHq != null && everyone) TeamMap.Receive(other);
+            byte[]? data = null, otherData = null;
             foreach (var conn in modded)
             {
-                if (!conn.IsAuthenticated || !conn.TryGetPlayer<Player>(out var p) || p.HQ == null || p.HQ != unit.NetworkHQ) continue;
-                data ??= Wire.Drone(info);
-                conn.Send(new ReconMessage { Data = data });
+                if (!conn.IsAuthenticated || !conn.TryGetPlayer<Player>(out var p) || p.HQ == null) continue;
+                bool own = p.HQ == unit.NetworkHQ;
+                if (own) conn.Send(new ReconMessage { Data = data ??= Wire.Drone(info) });
+                else if (everyone) conn.Send(new ReconMessage { Data = otherData ??= Wire.Drone(other) });
             }
         }
 

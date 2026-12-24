@@ -135,7 +135,13 @@ namespace Mafat
         {
             if (registered == null || mount == null || checkedCount == registered.aircraft.Count) return;
             checkedCount = registered.aircraft.Count;
-            foreach (var d in registered.aircraft)
+            AddToCarriers(registered, mount, "LM-50");
+        }
+
+        /// <summary>The LM-50's aircraft and pylons; the Firefly uses the same ones.</summary>
+        internal static void AddToCarriers(Encyclopedia enc, WeaponMount mount, string name)
+        {
+            foreach (var d in enc.aircraft)
             {
                 if (d == null || d.unitPrefab == null || !d.unitPrefab.TryGetComponent<Aircraft>(out var a) || a.weaponManager == null) continue;
                 int count = 0;
@@ -151,7 +157,7 @@ namespace Mafat
                     set.weaponOptions.Add(mount);
                     count += set.hardpoints.Count;
                 }
-                if (count > 0) Plugin.Log.LogInfo($"[LM-50] {d.unitName}: {count} external pylons");
+                if (count > 0) Plugin.Log.LogInfo($"[{name}] {d.unitName}: {count} external pylons");
             }
         }
     }

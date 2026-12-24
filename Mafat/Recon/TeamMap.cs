@@ -27,7 +27,8 @@ namespace Mafat
         private static RectTransform? root, marker, markerLabel;
         private static Sprite? ring;
         private static TMP_FontAsset? font;
-        private static readonly Color colour = new Color(0.35f, 0.9f, 1f, 0.9f), strikeColour = new Color(1f, 0.5f, 0.25f, 0.9f);
+        private static readonly Color colour = new Color(0.35f, 0.9f, 1f, 0.9f), strikeColour = new Color(1f, 0.5f, 0.25f, 0.9f),
+            flareColour = new Color(1f, 0.9f, 0.45f, 0.9f), enemyFlareColour = new Color(1f, 0.35f, 0.3f, 0.9f);
 
         public static void Receive(DroneInfo d)
         {
@@ -110,21 +111,22 @@ namespace Mafat
                 }
                 if (v.Circle == null)
                 {
-                    v.Circle = NewRing("circle", colour);
+                    var c = info.Strike ? strikeColour : !info.Flare ? colour : info.Enemy ? enemyFlareColour : flareColour;
+                    v.Circle = NewRing("circle", c);
                     v.Footprint = NewRing("footprint", new Color(colour.r, colour.g, colour.b, 0.45f));
-                    v.Label = NewLabel(info.Strike ? "STRIKE" : info.Hornet ? "LM-50" : "RECON", info.Strike ? strikeColour : colour);
+                    v.Label = NewLabel(info.Strike ? "STRIKE" : info.Hornet ? "LM-50" : info.Flare ? "FIREFLY" : "RECON", c);
                     if (info.Strike) v.Line = NewLine(strikeColour);
                 }
                 var p = drone.GlobalPosition();
                 Show(v.Circle, !info.Strike && info.State != DroneState.Returning);
                 Place(v.Circle, info.X * f, info.Z * f, 2 * info.Radius * f);
-                Show(v.Footprint, !info.Hornet && !info.Strike);
+                Show(v.Footprint, !info.Hornet && !info.Strike && !info.Flare);
                 if (v.Line != null) PlaceLine(v.Line, new Vector2(p.x * f, p.z * f), new Vector2(info.X * f, info.Z * f), 1.5f * inv);
                 Place(v.Footprint, p.x * f, p.z * f, 2 * info.Footprint * f);
-                if (info.Hornet)
+                if (info.Hornet || (info.Flare && info.State == DroneState.OnStation))
                 {
                     int left = Mathf.CeilToInt(info.TimeLeft);
-                    v.Label.GetComponent<TMP_Text>().text = $"LM-50 {left / 60}:{left % 60:00}";
+                    v.Label.GetComponent<TMP_Text>().text = $"{(info.Flare ? "FLARE" : "LM-50")} {left / 60}:{left % 60:00}";
                 }
                 PlaceLabel(v.Label, p.x * f, p.z * f, 16, inv);
             }

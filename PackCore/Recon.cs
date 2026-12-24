@@ -128,13 +128,15 @@ namespace Mafat.Core
         public DroneState State;
         public float X, Z, Radius, Footprint;
         public bool Hornet;     // an LM-50: the circle is its search area, no footprint
-        public float TimeLeft;  // LM-50 only, seconds
+        public float TimeLeft;  // LM-50 and Firefly, seconds
         public bool Strike;     // an armed Q-4D: a line to X, Z instead of a circle
+        public bool Flare;      // a Firefly: OnStation = burning, the circle is the lit area
+        public bool Enemy;      // someone else's Firefly (every player sees burning ones)
     }
 
     public static class Wire
     {
-        public const byte Version = 3;
+        public const byte Version = 4;
 
         public static byte[] Hello(bool reply) => new[] { (byte)(reply ? MsgKind.HelloReply : MsgKind.Hello), Version };
 
@@ -146,14 +148,14 @@ namespace Mafat.Core
             w.Write(d.Id);
             w.Write((byte)d.State);
             w.Write(d.X); w.Write(d.Z); w.Write(d.Radius); w.Write(d.Footprint);
-            w.Write(d.Hornet); w.Write(d.TimeLeft); w.Write(d.Strike);
+            w.Write(d.Hornet); w.Write(d.TimeLeft); w.Write(d.Strike); w.Write(d.Flare); w.Write(d.Enemy);
             return ms.ToArray();
         }
 
         public static bool TryDrone(byte[]? b, out DroneInfo d)
         {
             d = default;
-            if (b == null || b.Length != 28 || b[0] != (byte)MsgKind.Drone || b[5] > 2) return false;
+            if (b == null || b.Length != 30 || b[0] != (byte)MsgKind.Drone || b[5] > 2) return false;
             d.Id = BitConverter.ToUInt32(b, 1);
             d.State = (DroneState)b[5];
             d.X = BitConverter.ToSingle(b, 6);
@@ -163,6 +165,8 @@ namespace Mafat.Core
             d.Hornet = b[22] != 0;
             d.TimeLeft = BitConverter.ToSingle(b, 23);
             d.Strike = b[27] != 0;
+            d.Flare = b[28] != 0;
+            d.Enemy = b[29] != 0;
             return Finite(d.TimeLeft) && Finite(d.X) && Finite(d.Z) && d.Radius > 0 && d.Radius < 50000 && d.Footprint > 0 && d.Footprint < 50000;
         }
 

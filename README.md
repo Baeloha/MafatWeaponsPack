@@ -2,19 +2,62 @@
 
 New drones and munitions for [Nuclear Option](https://store.steampowered.com/app/2168680/Nuclear_Option/) 0.35 (BepInEx 5).
 
-![LM-50 Hornet in flight](renders/3_flying.png)
+![LM-50 Hornet in flight](docs/photos/LM-50.jpg)
+
+**[Download the mod](https://github.com/Baeloha/MafatWeaponsPack/releases/latest)** · **[Read the brochure (PDF, 12 pages)](docs/Mafat-Weapons-Pack-brochure.pdf)**
 
 > A fan-made mod. The name is a nod only: it has no connection to any real organization, including the Israeli defence R&D directorate, or to Shockfront Studios.
+
+## How to use it: the J key
+
+Most weapons in the pack fly to a **target point** that you set on the map:
+
+1. Open the full map.
+2. Point at a spot with the mouse and press **J**.
+3. Close the map. The flight display shows where the point is and how far.
+4. Select the weapon, fly within range and fire.
+
+Press **J** on the point again to clear it. There is one point, shared by all weapons that use one.
+
+| Weapon | Aim with | Range or height |
+|---|---|---|
+| LM-50 Hornet | Map point (**J**) | Within 15 km |
+| Firefly | Selected unit, or map point (**J**) | Within 10 km |
+| RQ-4D Hammerhead | Selected ground unit, ship or building, or map point (**J**) | Flies there by itself |
+| Armed Q-4D | Selected unit, or map point (**J**), or neither | Flies there by itself |
+| Chandelier | Nothing: fly toward the area and release | 300 to 3,000 m above the ground |
+
+A selected unit that the weapon can use comes before the map point. The LM-50 always uses the point.
+
+You can change the key: `MapPointKey` in `BepInEx/config/com.baeloha.mafatweaponspack.cfg`.
 
 ## What it adds
 
 **RQ-4D Hammerhead: recon drone (C-75)**
 Release it at a selected ground unit or at a map point. It circles there at a 500 m radius and shares the enemies it sees with your team: ground units within 1,250 m of it, and aircraft and missiles on its radar. It evades missiles and flies home when fuel is low.
 
+![Drawing of the RQ-4D](docs/photos/RQ-4D.jpg)
+
 **LM-50 Hornet: loitering munition (Chicane, Ibis, Tarantula, A-19 Brawler, CI-22 Cricket)**
 Fly up to 15 km to a map point, circle for up to 5 minutes, and dive on an enemy vehicle, air defence unit or helicopter. Two per pod, up to four in the air per player. With no target it dives on the point when the time runs out. Also fits the AH-31 Kukri and RAH-72 Knockout if those mods are installed.
 
-![LM-50 Hornet, folded and open](renders/5_folded_and_open.png)
+![LM-50 Hornet, open and folded](docs/photos/LM-50-folded-and-open.jpg)
+
+**Firefly: illumination missile (same aircraft as the LM-50)**
+Flies to a selected unit or a map point within 10 km and opens 900 m above it. The flare burns for 3 minutes under a parachute, lights the ground and shows your team every enemy vehicle, building and ship within 1.5 km, even behind hills. Enemy aircraft are shown only when they are below the flare. It does no damage and can't be shot down. Everyone sees the light and its ring on the map, also the enemy.
+
+![Firefly, closed and open](docs/photos/Firefly.jpg)
+![Two Fireflies on their rack](docs/photos/Firefly-rack.jpg)
+![A Firefly flare at night](docs/photos/Firefly-at-night.jpg)
+
+**Chandelier: illumination bomb (fighters, trainers, bombers, EW-25 Medusa)**
+Opens one second after release and leaves three Firefly flares in a line ahead of you, 1 km apart. Together they light and reveal about 5 x 3 km for 3 minutes. The flares light at the height of the drop: 300 to 800 m is brightest, 3,000 m is nearly dark at first. Also fits mod aircraft that carry similar bombs.
+
+![Chandelier, closed](docs/photos/Chandelier.jpg)
+![Chandelier, opening](docs/photos/Chandelier-opening.jpg)
+![Three Chandelier flares at night](docs/photos/Chandelier-at-night.jpg)
+
+The night pictures are artist's views: the light in the game may look different. If the ground stays dark, check that the game's Max Lights graphics setting isn't None.
 
 **Target selection for armed Q-4D drones**
 The Q-4D (A2A) and (A2G) now attack the target you choose:
@@ -26,9 +69,7 @@ The Q-4D (A2A) and (A2G) now attack the target you choose:
 
 This also works for the Q-4D Strike, Fighter and EWAR from Aryx's Weapons Pack, if you have it. That mod is optional.
 
-## Controls
-
-With the full map open, point at a spot and press **J** to set the target point. Press J on the point again to clear it. The key can be changed in `BepInEx/config/com.baeloha.mafatweaponspack.cfg`.
+![Drawing of an armed Q-4D](docs/photos/Armed-Q-4D.jpg)
 
 ## Install
 
@@ -38,7 +79,7 @@ With [NOMM](https://github.com/Combat787/NuclearOptionModManager), or by hand: p
 
 - **The host and every player need the same version.** Players without it can get errors when its weapons are used. The host sees a message when a player doesn't have it.
 - The host runs the drones and munitions. On a host without the pack, don't load its weapons. The mod warns you.
-- Map markers for the drones and munitions are sent to their own team only.
+- Map markers for the drones and munitions are sent to their own team only. Burning flares are shown to everyone.
 
 ## Build
 
@@ -50,6 +91,6 @@ GAME_DIR="/path/to/Nuclear Option" ./build.sh
 
 ## Credits and licence
 
-- Code, LM-50 model and icons: Baeloha, [MIT licence](LICENSE). Made with substantial AI assistance (Claude).
+- Code, LM-50, Firefly and Chandelier models, drawings and icons: Baeloha, [MIT licence](LICENSE). Made with substantial AI assistance (Claude).
 - The weapons reuse the game's own objects while it runs. No game assets are included in this repository or in the DLL.
 - Aryx's Weapons Pack is by Aryx. Nothing from it is included.

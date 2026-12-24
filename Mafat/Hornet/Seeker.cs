@@ -73,7 +73,7 @@ namespace Mafat
             u is Aircraft a && a.pilots != null && a.pilots.Length > 0 && a.pilots[0] != null &&
             (a.pilots[0].pilotType == Pilot.PilotType.Helo || a.pilots[0].pilotType == Pilot.PilotType.Tiltwing || a.definition.jsonKey == "QuadVTOL1");
 
-        private static float Ground(float x, float z)
+        internal static float Ground(float x, float z)
         {
             var from = new GlobalPosition(x, 12000f, z).ToLocalPosition();
             return Physics.Raycast(from, Vector3.down, out var hit, 13000f, PhysicsLayers.StaticsMask) ? Mathf.Max(hit.point.GlobalY(), 0f) : 0f;
