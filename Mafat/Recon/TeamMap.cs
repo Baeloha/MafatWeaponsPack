@@ -64,7 +64,7 @@ namespace Mafat
             Plugin.Say("Target point set");
         }
 
-        private static bool Typing()
+        internal static bool Typing()
         {
             var es = EventSystem.current;
             var go = es != null ? es.currentSelectedGameObject : null;

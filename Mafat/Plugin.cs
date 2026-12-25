@@ -13,7 +13,7 @@ namespace Mafat
     public sealed class Plugin : BaseUnityPlugin
     {
         public const string Guid = "com.baeloha.mafatweaponspack";
-        public const string Version = "0.6.0";
+        public const string Version = "0.14.0";
         private const string OldDrone = "com.baeloha.rq4dhammerhead";
         internal static bool OldDroneFound;
 
@@ -21,13 +21,14 @@ namespace Mafat
 
         // RQ-4D: fixed values, the same for everyone.
         internal const float Radius = 500f, Height = 1500f, Speed = 110f, Footprint = 1250f, RadarRange = 15000f, NextTargetRange = 10000f;
-        internal static ConfigEntry<KeyCode> MapKey = null!;
+        internal static ConfigEntry<KeyCode> MapKey = null!, PodKey = null!;
         internal static ConfigEntry<float> FlareBrightness = null!;
 
         private void Awake()
         {
             Log = Logger;
             MapKey = Config.Bind("Controls", "MapPointKey", KeyCode.J, "With the full map open: sets the target point for the RQ-4D, the Q-4D, the LM-50 and the Firefly under the mouse. Press it on the point again to clear it.");
+            PodKey = Config.Bind("Controls", "PodTargetKey", KeyCode.J, "In flight with the map closed and a Caracal targeting pod on board: selects the closest known target for the selected weapon. Press it again for the next one.");
             FlareBrightness = Config.Bind("Test", "FireflyBrightness", 1f, new ConfigDescription("How strongly a Firefly lights the ground. Changes only your own picture. Works while the game runs: save this file and wait a second.", new AcceptableValueRange<float>(0.1f, 10f)));
 
             if (Chainloader.PluginInfos.ContainsKey(OldDrone))
@@ -51,12 +52,16 @@ namespace Mafat
                     else if (type.DeclaringType == typeof(FireflyLoadout) || type.DeclaringType == typeof(FireflyLaunches) ||
                         type.DeclaringType == typeof(FireflySeeker)) FireflyLoadout.Disabled = ChandelierLoadout.Disabled = true; // the bomb drops Fireflies
                     else if (type.DeclaringType == typeof(ChandelierLaunches)) ChandelierLoadout.Disabled = true;
+                    else if (type.DeclaringType == typeof(CaracalLoadout) || type.DeclaringType == typeof(CaracalCarrier)) CaracalLoadout.Disabled = true;
+                    else if (type.DeclaringType == typeof(PopeyeLoadout) || type.DeclaringType == typeof(PopeyeLaunches) ||
+                        type.DeclaringType == typeof(PopeyeSeeker)) PopeyeLoadout.Disabled = true;
+                    else if (type.DeclaringType == typeof(DerbyLoadout) || type.DeclaringType == typeof(DerbyLastPlace)) DerbyLoadout.Disabled = true;
                     else if (type == typeof(StrikePick) || type.DeclaringType == typeof(StrikeBrain)) StrikeWeapon.Disabled = true;
                     else Airframe.Disabled = StrikeWeapon.Disabled = true; // shared launch code
                     Log.LogError($"[Plugin] patch {type.FullName} failed (game update?): {e}");
                 }
             }
-            Log.LogInfo($"Mafat Weapons Pack {Version} loaded; patch failures: {failed}, RQ-4D disabled: {Airframe.Disabled}, LM-50 disabled: {HornetLoadout.Disabled}, Firefly disabled: {FireflyLoadout.Disabled}, Chandelier disabled: {ChandelierLoadout.Disabled}, Q-4D targets disabled: {StrikeWeapon.Disabled}");
+            Log.LogInfo($"Mafat Weapons Pack {Version} loaded; patch failures: {failed}, RQ-4D disabled: {Airframe.Disabled}, LM-50 disabled: {HornetLoadout.Disabled}, Firefly disabled: {FireflyLoadout.Disabled}, Chandelier disabled: {ChandelierLoadout.Disabled}, Caracal disabled: {CaracalLoadout.Disabled}, Popeye disabled: {PopeyeLoadout.Disabled}, Derby-LR disabled: {DerbyLoadout.Disabled}, Q-4D targets disabled: {StrikeWeapon.Disabled}");
         }
 
         private void Update()
@@ -66,10 +71,18 @@ namespace Mafat
                 OldDroneFound = false; // say it once
                 Say("Delete the separate RQ-4D mod: it is part of the Mafat Weapons Pack now", 10);
             }
-            if (Airframe.Disabled && HornetLoadout.Disabled && FireflyLoadout.Disabled && StrikeWeapon.Disabled) return;
+            if (Airframe.Disabled && HornetLoadout.Disabled && FireflyLoadout.Disabled && StrikeWeapon.Disabled && CaracalLoadout.Disabled && PopeyeLoadout.Disabled && DerbyLoadout.Disabled) return;
+            Carriers.Tick();
             if (!HornetLoadout.Disabled) Run(HornetLoadout.CheckCarriers, "LM-50");
             if (!FireflyLoadout.Disabled) Run(FireflyLoadout.CheckCarriers, "Firefly");
             if (!ChandelierLoadout.Disabled) Run(ChandelierLoadout.CheckCarriers, "Chandelier");
+            if (!PopeyeLoadout.Disabled) Run(PopeyeLoadout.CheckCarriers, "Popeye");
+            if (!DerbyLoadout.Disabled) Run(DerbyLoadout.CheckCarriers, "Derby-LR");
+            if (!CaracalLoadout.Disabled)
+            {
+                Run(CaracalLoadout.CheckCarriers, "Caracal");
+                Run(CaracalPick.Tick, "Caracal");
+            }
             Run(Net.Tick, "Net");
             Run(TeamMap.Tick, "Map");
             Run(PointHud.Tick, "HUD");

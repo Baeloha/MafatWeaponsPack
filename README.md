@@ -4,7 +4,7 @@ New drones and munitions for [Nuclear Option](https://store.steampowered.com/app
 
 ![LM-50 Hornet in flight](docs/photos/LM-50.jpg)
 
-**[Download the mod](https://github.com/Baeloha/MafatWeaponsPack/releases/latest)** · **[Read the brochure (PDF, 12 pages)](docs/Mafat-Weapons-Pack-brochure.pdf)**
+**[Download the mod](https://github.com/Baeloha/MafatWeaponsPack/releases/latest)** · **[Read the brochure (PDF, 12 pages, covers version 0.6.0)](docs/Mafat-Weapons-Pack-brochure.pdf)**
 
 > A fan-made mod. The name is a nod only: it has no connection to any real organization, including the Israeli defence R&D directorate, or to Shockfront Studios.
 
@@ -26,10 +26,14 @@ Press **J** on the point again to clear it. There is one point, shared by all we
 | RQ-4D Hammerhead | Selected ground unit, ship or building, or map point (**J**) | Flies there by itself |
 | Armed Q-4D | Selected unit, or map point (**J**), or neither | Flies there by itself |
 | Chandelier | Nothing: fly toward the area and release | 300 to 3,000 m above the ground |
+| Popeye-HE, Popeye-BB | Selected ground unit, ship or building | 7.5 to 45 km at sea level, up to 90 km from 10,000 m |
+| Derby-LR | Selected aircraft, like the Scimitar | Up to 120 km |
 
 A selected unit that the weapon can use comes before the map point. The LM-50 always uses the point.
 
-You can change the key: `MapPointKey` in `BepInEx/config/com.baeloha.mafatweaponspack.cfg`.
+With a Caracal targeting pod on board, **J** also works in flight with the map closed: it selects the closest known enemy that the selected weapon can hurt. Press it again for the next one.
+
+You can change both keys: `MapPointKey` and `PodTargetKey` in `BepInEx/config/com.baeloha.mafatweaponspack.cfg`.
 
 ## What it adds
 
@@ -58,6 +62,18 @@ Opens one second after release and leaves three Firefly flares in a line ahead o
 ![Three Chandelier flares at night](docs/photos/Chandelier-at-night.jpg)
 
 The night pictures are artist's views: the light in the game may look different. If the ground stays dark, check that the game's Max Lights graphics setting isn't None.
+
+**Popeye-HE and Popeye-BB: heavy air-to-ground missiles (Revoker, Vortex, Ifrit, A-19 Brawler)**
+One under each wing. Select a ground unit, ship or building and fire: the missile cruises high and ends in a steep dive. HE has the big blast, BB is the bunker buster. The range is 45 km at sea level and grows with your height, to 90 km from 10,000 m. The minimum is 7.5 km. If contact is lost, it flies to the last known position.
+
+**Derby-LR: long-range air-to-air missile (Revoker, Vortex, Ifrit, Alkyon)**
+Up to 120 km, with its own radar and a second boost for the end of the flight. One under each wing of the fighters, two in each bay of the Alkyon. Fired at an aircraft your team has lost, it flies to the last known place and searches there.
+
+**Caracal: targeting pod (A-19 Brawler, Vagrant, CI-22 Cricket, Revoker, Vortex, Ifrit)**
+Shows your team ground units and ships within 20 km and aircraft within 75 km, all around, where it has a clear line of sight. Its laser marks up to 6 targets within 15 km. It hangs under the body, or under the left wing of the three fighters.
+
+**Mod aircraft**
+The Popeyes, Derby-LR and Caracal also go on aircraft from other mods that have a suitable pylon.
 
 **Target selection for armed Q-4D drones**
 The Q-4D (A2A) and (A2G) now attack the target you choose:
@@ -91,6 +107,6 @@ GAME_DIR="/path/to/Nuclear Option" ./build.sh
 
 ## Credits and licence
 
-- Code, LM-50, Firefly and Chandelier models, drawings and icons: Baeloha, [MIT licence](LICENSE). Made with substantial AI assistance (Claude).
+- Code, LM-50, Firefly, Chandelier, Popeye, Derby-LR and Caracal models, drawings and icons: Baeloha, [MIT licence](LICENSE). Made with substantial AI assistance (Claude).
 - The weapons reuse the game's own objects while it runs. No game assets are included in this repository or in the DLL.
 - Aryx's Weapons Pack is by Aryx. Nothing from it is included.

@@ -19,7 +19,7 @@ namespace Mafat
         private static MissileDefinition? def;
         private static WeaponMount? mount;
         private static Encyclopedia? registered;
-        private static int checkedCount;
+        private static int checkedVersion;
         public static bool Is(WeaponInfo info) => mount != null && info == mount.info;
         public static bool Is(Missile missile) => def != null && missile.definition == def;
         public static GameObject? Prefab => registered != null && def != null ? def.unitPrefab : null;
@@ -54,7 +54,7 @@ namespace Mafat
             if (def == null || mount == null) Build(enc);
             Add(enc, "Firefly", def!, mount!);
             registered = enc;
-            checkedCount = -1;
+            checkedVersion = -1;
             CheckCarriers();
         }
 
@@ -151,8 +151,8 @@ namespace Mafat
 
         public static void CheckCarriers()
         {
-            if (registered == null || mount == null || checkedCount == registered.aircraft.Count) return;
-            checkedCount = registered.aircraft.Count;
+            if (registered == null || mount == null || checkedVersion == Carriers.Version(registered)) return;
+            checkedVersion = Carriers.Version(registered);
             HornetLoadout.AddToCarriers(registered, mount, "Firefly"); // user decision: the same aircraft and pylons
         }
 

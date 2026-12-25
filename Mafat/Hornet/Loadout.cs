@@ -17,7 +17,7 @@ namespace Mafat
         internal static MissileDefinition? Def;
         private static WeaponMount? mount;
         private static Encyclopedia? registered;
-        private static int checkedCount;
+        private static int checkedVersion;
         public static bool Is(WeaponInfo info) => mount != null && info == mount.info;
         public static bool Is(Missile missile) => Def != null && missile.definition == Def;
 
@@ -58,7 +58,7 @@ namespace Mafat
             }
             Plugin.Log.LogInfo($"[LM-50] Added missile/mount {enc.IndexLookup.Count - 2}/{enc.IndexLookup.Count - 1}, prefab {Hash:X8}");
             registered = enc;
-            checkedCount = -1;
+            checkedVersion = -1;
             CheckCarriers();
         }
 
@@ -130,20 +130,19 @@ namespace Mafat
             }
         }
 
-        // Blueprinter appends optional aircraft after AfterLoad. No new network entries here.
+        // Blueprinter appends optional aircraft after AfterLoad (see Carriers). No new network entries here.
         public static void CheckCarriers()
         {
-            if (registered == null || mount == null || checkedCount == registered.aircraft.Count) return;
-            checkedCount = registered.aircraft.Count;
+            if (registered == null || mount == null || checkedVersion == Carriers.Version(registered)) return;
+            checkedVersion = Carriers.Version(registered);
             AddToCarriers(registered, mount, "LM-50");
         }
 
         /// <summary>The LM-50's aircraft and pylons; the Firefly uses the same ones.</summary>
         internal static void AddToCarriers(Encyclopedia enc, WeaponMount mount, string name)
         {
-            foreach (var d in enc.aircraft)
+            foreach (var (d, a) in Carriers.All(enc))
             {
-                if (d == null || d.unitPrefab == null || !d.unitPrefab.TryGetComponent<Aircraft>(out var a) || a.weaponManager == null) continue;
                 int count = 0;
                 foreach (var set in a.weaponManager.hardpointSets)
                 {

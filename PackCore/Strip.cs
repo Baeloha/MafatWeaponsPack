@@ -51,7 +51,8 @@ namespace Mafat.Core
         }
 
         /// <summary>A combined bay is the same space as the front and rear bay: left out when those have the bomb already.</summary>
-        public static bool Combined(string set) => set.IndexOf("combined", StringComparison.OrdinalIgnoreCase) >= 0;
+        public static bool Combined(string set) =>
+            set.IndexOf("combined", StringComparison.OrdinalIgnoreCase) >= 0 || set.IndexOf("whole", StringComparison.OrdinalIgnoreCase) >= 0;
 
         /// <summary>How hard a flare brakes from this speed, and over what distance.</summary>
         public static float BrakingFrom(float speed) => Math.Max(Chandelier.Braking, speed * speed / (2 * Chandelier.LongestBraking));

@@ -31,7 +31,7 @@ namespace Mafat
         private static WeaponInfo? info;
         private static readonly Dictionary<BombMount, WeaponMount> mounts = new Dictionary<BombMount, WeaponMount>();
         private static Encyclopedia? registered;
-        private static int checkedCount;
+        private static int checkedVersion;
         public static bool Is(WeaponInfo i) => info != null && i == info;
         public static bool Is(Missile missile) => def != null && missile.definition == def;
 
@@ -48,7 +48,7 @@ namespace Mafat
             if (def == null) Build(enc);
             FireflyLoadout.Add(enc, "Chandelier", def!, kinds.Select(k => mounts[k.kind]).ToArray());
             registered = enc;
-            checkedCount = -1;
+            checkedVersion = -1;
             CheckCarriers();
         }
 
@@ -130,11 +130,10 @@ namespace Mafat
         /// <summary>Mod aircraft are added after AfterLoad, so this runs again whenever there are more of them.</summary>
         public static void CheckCarriers()
         {
-            if (registered == null || checkedCount == registered.aircraft.Count) return;
-            checkedCount = registered.aircraft.Count;
-            foreach (var d in registered.aircraft)
+            if (registered == null || checkedVersion == Carriers.Version(registered)) return;
+            checkedVersion = Carriers.Version(registered);
+            foreach (var (d, a) in Carriers.All(registered))
             {
-                if (d == null || d.unitPrefab == null || !d.unitPrefab.TryGetComponent<Aircraft>(out var a) || a.weaponManager == null) continue;
                 var sets = a.weaponManager.hardpointSets;
                 if (sets.Any(s => s?.weaponOptions != null && s.weaponOptions.Any(m => m != null && Is(m.info)))) continue; // done before
                 bool firefly = FireflyLoadout.CarriedBy(a);

@@ -136,7 +136,7 @@ namespace Mafat.Core
 
     public static class Wire
     {
-        public const byte Version = 4;
+        public const byte Version = 9;
 
         public static byte[] Hello(bool reply) => new[] { (byte)(reply ? MsgKind.HelloReply : MsgKind.Hello), Version };
 
