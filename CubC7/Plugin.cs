@@ -8,6 +8,7 @@ using BepInEx.Configuration;
 using BepInEx.Logging;
 using Cysharp.Threading.Tasks;
 using HarmonyLib;
+using NuclearOption.Networking;
 using UnityEngine;
 
 namespace CubC7
@@ -17,7 +18,7 @@ namespace CubC7
     public sealed class Plugin : BaseUnityPlugin
     {
         public const string Guid = "com.baeloha.cubc7";
-        public const string Version = "0.1.5";
+        public const string Version = "0.1.6";
         public const string JsonKey = "Cub_C7", BaseKey = "Fighter1";
 
         internal static ManualLogSource Log = null!;
@@ -75,7 +76,10 @@ namespace CubC7
         private static readonly AccessTools.FieldRef<Hangar, AircraftDefinition[]> HangarAircraft =
             AccessTools.FieldRefAccess<Hangar, AircraftDefinition[]>("availableAircraft");
 
-        /// <summary>Every land hangar that has the Revoker also has the Cub.</summary>
+        /// <summary>The game's small open shelter. The Revoker does not use it, the F-16M mod does, and so does the Cub.</summary>
+        private const string Revetment = "revetment1";
+
+        /// <summary>Every land hangar that has the Revoker also has the Cub, and so do the revetments.</summary>
         [HarmonyPatch(typeof(Airbase), "AddHangar")]
         private static class HangarList
         {
@@ -84,8 +88,27 @@ namespace CubC7
                 var def = Definition;
                 if (def == null || hangar == null || __instance.GetComponentInParent<Ship>() != null) return;
                 var list = HangarAircraft(hangar);
-                if (list == null || list.Contains(def) || !list.Any(a => a != null && a.jsonKey == BaseKey)) return;
+                if (list == null || list.Contains(def)) return;
+                var building = hangar.attachedUnit != null ? hangar.attachedUnit.definition : null;
+                if (!(building != null && building.jsonKey == Revetment) && !list.Any(a => a != null && a.jsonKey == BaseKey)) return;
                 HangarAircraft(hangar) = list.Concat(new[] { def }).ToArray();
+            }
+        }
+
+        /// <summary>
+        /// Computer pilots start from any base with a fitting hangar, and the game does not look at the runway.
+        /// They could not take off from, or land again at, a very short one: the game then tries its next base. Players may start anywhere.
+        /// </summary>
+        [HarmonyPatch(typeof(Airbase), nameof(Airbase.TrySpawnAircraft))]
+        private static class LongRunwayForComputerPilots
+        {
+            private static bool Prefix(Airbase __instance, Player player, AircraftDefinition definition, ref Airbase.TrySpawnResult __result)
+            {
+                if (Definition == null || definition != Definition || player != null) return true;
+                var need = definition.aircraftParameters.takeoffDistance;
+                if (__instance.runways != null && __instance.runways.Any(r => r != null && r.Takeoff && r.Length >= need)) return true;
+                __result = default;
+                return false;
             }
         }
 

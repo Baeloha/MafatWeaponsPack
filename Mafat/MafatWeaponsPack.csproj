@@ -10,7 +10,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>MafatWeaponsPack</AssemblyName>
     <RootNamespace>MafatWeaponsPack</RootNamespace>
-    <Version>0.15.4</Version>
+    <Version>0.15.5</Version>
     <DebugType>none</DebugType>
     <PathMap>$(MSBuildThisFileDirectory)..=/src</PathMap>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>

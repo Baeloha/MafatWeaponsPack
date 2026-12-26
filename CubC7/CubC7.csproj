@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>CubC7</AssemblyName>
     <RootNamespace>CubC7</RootNamespace>
-    <Version>0.1.5</Version>
+    <Version>0.1.6</Version>
     <DebugType>none</DebugType>
     <PathMap>$(MSBuildThisFileDirectory)=/src</PathMap>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>

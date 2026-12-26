@@ -3,7 +3,9 @@
 A flyable single-seat delta fighter based on the IAI Kfir C.7, for Nuclear Option 0.35 with BepInEx 5. It comes with the Mafat Weapons Pack, in its own `Cub C7` folder.
 A fan-made mod with no connection to IAI or to Shockfront Studios. The model, paints and pictures are our own. No game files are included.
 
-Find it in the aircraft list and the encyclopedia: rank 2, $50m, land airbases, both sides. Computer pilots fly it too.
+Find it in the aircraft list and the encyclopedia: rank 2, $50m, both sides. It starts from land airbases, small ones with only open revetments too, but not from carriers. On a very short runway take a light load.
+
+Computer pilots fly it too, from bases with a runway of at least 1,200 m.
 
 **Don't want the plane?** Delete the `Cub C7` folder. The rest of the pack works without it. In multiplayer everyone must then do the same. Missions saved with the Cub need it to load.
 
