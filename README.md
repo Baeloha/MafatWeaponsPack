@@ -96,17 +96,17 @@ This also works for the Q-4D Strike, Fighter and EWAR from Aryx's Weapons Pack, 
 
 ## Install
 
-Close the game, download `MafatWeaponsPack.zip` from the [latest release](https://github.com/Baeloha/MafatWeaponsPack/releases/latest) and unpack it into `Nuclear Option\BepInEx\plugins\MafatWeaponsPack\`, over the old files. It should look like this:
+Close the game, download `MafatWeaponsPack.zip` from the [latest release](https://github.com/Baeloha/MafatWeaponsPack/releases/latest) and copy the `Mafat Pack` folder from it into `Nuclear Option\BepInEx\plugins\`. It should look like this:
 
 ```
-BepInEx\plugins\MafatWeaponsPack\
+BepInEx\plugins\Mafat Pack\
     MafatWeaponsPack.dll
     Cub C7\
         CubC7.dll
         README.md
 ```
 
-If you had a separate `CubC7.dll` in `plugins`, delete it.
+Delete older copies from `plugins`: the `MafatWeaponsPack` folder of earlier versions, and any separate `CubC7.dll`.
 
 The [NOMM](https://github.com/Combat787/NuclearOptionModManager) mod manager still has version 0.15.2, without the Cub C7. The two versions don't work together in multiplayer.
 

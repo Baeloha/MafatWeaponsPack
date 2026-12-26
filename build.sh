@@ -13,8 +13,9 @@ if [ -n "${GAME_DIR:-}" ]; then ARGS+=("-p:GameDir=$GAME_DIR"); fi
 rm -f dist/*.pdb dist/*.deps.json
 "$DOTNET" test PackCore.Tests --nologo -v quiet
 rm -rf dist/pack dist/MafatWeaponsPack.zip
-mkdir -p "dist/pack/Cub C7"
-cp dist/MafatWeaponsPack.dll dist/pack/
-cp dist/cub/CubC7.dll CubC7/README.md "dist/pack/Cub C7/"
-(cd dist/pack && zip -qrX ../MafatWeaponsPack.zip MafatWeaponsPack.dll "Cub C7")
+# The zip opens to one folder, which goes into BepInEx/plugins as it is.
+mkdir -p "dist/pack/Mafat Pack/Cub C7"
+cp dist/MafatWeaponsPack.dll "dist/pack/Mafat Pack/"
+cp dist/cub/CubC7.dll CubC7/README.md "dist/pack/Mafat Pack/Cub C7/"
+(cd dist/pack && zip -qrX ../MafatWeaponsPack.zip "Mafat Pack")
 echo "dist/MafatWeaponsPack.zip  sha256:$(shasum -a 256 dist/MafatWeaponsPack.zip | cut -d' ' -f1)"
