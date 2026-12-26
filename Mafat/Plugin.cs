@@ -13,7 +13,7 @@ namespace Mafat
     public sealed class Plugin : BaseUnityPlugin
     {
         public const string Guid = "com.baeloha.mafatweaponspack";
-        public const string Version = "0.14.0";
+        public const string Version = "0.15.2";
         private const string OldDrone = "com.baeloha.rq4dhammerhead";
         internal static bool OldDroneFound;
 
@@ -56,12 +56,14 @@ namespace Mafat
                     else if (type.DeclaringType == typeof(PopeyeLoadout) || type.DeclaringType == typeof(PopeyeLaunches) ||
                         type.DeclaringType == typeof(PopeyeSeeker)) PopeyeLoadout.Disabled = true;
                     else if (type.DeclaringType == typeof(DerbyLoadout) || type.DeclaringType == typeof(DerbyLastPlace)) DerbyLoadout.Disabled = true;
+                    else if (type.DeclaringType == typeof(DragonLoadout) || type.DeclaringType == typeof(DragonLaunches) ||
+                        type.DeclaringType == typeof(DragonPalletSeeker) || type.DeclaringType == typeof(DragonSeeker)) DragonLoadout.Disabled = true;
                     else if (type == typeof(StrikePick) || type.DeclaringType == typeof(StrikeBrain)) StrikeWeapon.Disabled = true;
                     else Airframe.Disabled = StrikeWeapon.Disabled = true; // shared launch code
                     Log.LogError($"[Plugin] patch {type.FullName} failed (game update?): {e}");
                 }
             }
-            Log.LogInfo($"Mafat Weapons Pack {Version} loaded; patch failures: {failed}, RQ-4D disabled: {Airframe.Disabled}, LM-50 disabled: {HornetLoadout.Disabled}, Firefly disabled: {FireflyLoadout.Disabled}, Chandelier disabled: {ChandelierLoadout.Disabled}, Caracal disabled: {CaracalLoadout.Disabled}, Popeye disabled: {PopeyeLoadout.Disabled}, Derby-LR disabled: {DerbyLoadout.Disabled}, Q-4D targets disabled: {StrikeWeapon.Disabled}");
+            Log.LogInfo($"Mafat Weapons Pack {Version} loaded; patch failures: {failed}, RQ-4D disabled: {Airframe.Disabled}, LM-50 disabled: {HornetLoadout.Disabled}, Firefly disabled: {FireflyLoadout.Disabled}, Chandelier disabled: {ChandelierLoadout.Disabled}, Caracal disabled: {CaracalLoadout.Disabled}, Popeye disabled: {PopeyeLoadout.Disabled}, Derby-LR disabled: {DerbyLoadout.Disabled}, Dragon disabled: {DragonLoadout.Disabled}, Q-4D targets disabled: {StrikeWeapon.Disabled}");
         }
 
         private void Update()
@@ -71,13 +73,14 @@ namespace Mafat
                 OldDroneFound = false; // say it once
                 Say("Delete the separate RQ-4D mod: it is part of the Mafat Weapons Pack now", 10);
             }
-            if (Airframe.Disabled && HornetLoadout.Disabled && FireflyLoadout.Disabled && StrikeWeapon.Disabled && CaracalLoadout.Disabled && PopeyeLoadout.Disabled && DerbyLoadout.Disabled) return;
+            if (Airframe.Disabled && HornetLoadout.Disabled && FireflyLoadout.Disabled && StrikeWeapon.Disabled && CaracalLoadout.Disabled && PopeyeLoadout.Disabled && DerbyLoadout.Disabled && DragonLoadout.Disabled) return;
             Carriers.Tick();
             if (!HornetLoadout.Disabled) Run(HornetLoadout.CheckCarriers, "LM-50");
             if (!FireflyLoadout.Disabled) Run(FireflyLoadout.CheckCarriers, "Firefly");
             if (!ChandelierLoadout.Disabled) Run(ChandelierLoadout.CheckCarriers, "Chandelier");
             if (!PopeyeLoadout.Disabled) Run(PopeyeLoadout.CheckCarriers, "Popeye");
             if (!DerbyLoadout.Disabled) Run(DerbyLoadout.CheckCarriers, "Derby-LR");
+            if (!DragonLoadout.Disabled) Run(DragonLoadout.CheckCarriers, "Dragon");
             if (!CaracalLoadout.Disabled)
             {
                 Run(CaracalLoadout.CheckCarriers, "Caracal");

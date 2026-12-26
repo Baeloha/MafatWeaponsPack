@@ -107,9 +107,27 @@ namespace Mafat
 
         // ---- host ----
 
+        internal static void SendToHost(byte[] data)
+        {
+            var nm = NetworkManagerNuclearOption.i;
+            if (nm == null) return;
+            EnsureSerializers();
+            if (nm.Server != null && nm.Server.Active)
+            {
+                if (Wire.TryDragon(data, out _, out _)) DragonLaunches.Receive(nm.Server.LocalPlayer, data);
+                return;
+            }
+            nm.Client?.Player?.Send(new ReconMessage { Data = data });
+        }
+
         private static void OnServer(INetworkPlayer from, ReconMessage msg)
         {
             var d = msg.Data;
+            if (Wire.TryDragon(d, out _, out _))
+            {
+                DragonLaunches.Receive(from, d);
+                return;
+            }
             if (d.Length != 2 || d[0] != (byte)MsgKind.Hello) return;
             from.Send(new ReconMessage { Data = Wire.Hello(true) });
             if (d[1] == Wire.Version) modded.Add(from);

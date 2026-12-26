@@ -119,7 +119,7 @@ namespace Mafat.Core
         }
     }
 
-    public enum MsgKind : byte { Hello = 1, HelloReply = 2, Drone = 3 }
+    public enum MsgKind : byte { Hello = 1, HelloReply = 2, Drone = 3, Dragon = 4 }
 
     /// <summary>One drone for the team's map.</summary>
     public struct DroneInfo
@@ -136,7 +136,7 @@ namespace Mafat.Core
 
     public static class Wire
     {
-        public const byte Version = 9;
+        public const byte Version = 10;
 
         public static byte[] Hello(bool reply) => new[] { (byte)(reply ? MsgKind.HelloReply : MsgKind.Hello), Version };
 
@@ -150,6 +150,32 @@ namespace Mafat.Core
             w.Write(d.X); w.Write(d.Z); w.Write(d.Radius); w.Write(d.Footprint);
             w.Write(d.Hornet); w.Write(d.TimeLeft); w.Write(d.Strike); w.Write(d.Flare); w.Write(d.Enemy);
             return ms.ToArray();
+        }
+
+        /// <summary>The player's Dragon targets, oldest first, at most 6. The host's own list is not the remote player's.</summary>
+        public static byte[] Dragon(uint aircraft, uint[] ids)
+        {
+            int n = Math.Min(ids.Length, 6);
+            using var ms = new MemoryStream();
+            using var w = new BinaryWriter(ms);
+            w.Write((byte)MsgKind.Dragon);
+            w.Write(aircraft);
+            w.Write((byte)n);
+            for (int i = 0; i < n; i++) w.Write(ids[i]);
+            return ms.ToArray();
+        }
+
+        public static bool TryDragon(byte[]? b, out uint aircraft, out uint[] ids)
+        {
+            aircraft = 0;
+            ids = Array.Empty<uint>();
+            if (b == null || b.Length < 6 || b[0] != (byte)MsgKind.Dragon) return false;
+            int n = b[5];
+            if (n > 6 || b.Length != 6 + 4 * n) return false;
+            aircraft = BitConverter.ToUInt32(b, 1);
+            ids = new uint[n];
+            for (int i = 0; i < n; i++) ids[i] = BitConverter.ToUInt32(b, 6 + 4 * i);
+            return aircraft != 0;
         }
 
         public static bool TryDrone(byte[]? b, out DroneInfo d)

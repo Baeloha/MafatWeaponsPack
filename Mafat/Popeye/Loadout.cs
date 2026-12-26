@@ -30,13 +30,13 @@ namespace Mafat
             {
                 Key = "Mafat_PopeyeHE", MountKey = "Mafat_PopeyeHE_mount", Name = "Popeye-HE", Icon = "Mafat.icon_popeye_he.png",
                 Hash = 0x5A4D0005, Bunker = false,
-                Description = "Long-range strike missile with a large blast warhead, about as strong as a GPO-500. Fire and forget at a surface target within 45 km, farther from above 5,000 m (60 km from 10,000 m). Minimum range 7.5 km. No line of sight needed. Climbs high, then dives steeply. If contact is lost it flies to the last known position."
+                Description = "Long-range strike missile with a large blast warhead, about as strong as a GPO-500. Fire and forget at a surface target within 45 km at sea level. The range grows with height, to 90 km from 10,000 m. Minimum range 7.5 km. No line of sight needed. Climbs high, then dives steeply. If contact is lost it flies to the last known position."
             },
             new Kind
             {
                 Key = "Mafat_PopeyeBB", MountKey = "Mafat_PopeyeBB_mount", Name = "Popeye-BB", Icon = "Mafat.icon_popeye_bb.png",
                 Hash = 0x5A4D0006, Bunker = true,
-                Description = "Long-range bunker-busting missile, with the Auger's penetration and a smaller blast than Popeye-HE. Fire and forget at a surface target within 45 km, farther from above 5,000 m (60 km from 10,000 m). Minimum range 7.5 km. No line of sight needed. Climbs high, then dives steeply. If contact is lost it flies to the last known position."
+                Description = "Long-range bunker-busting missile, with the Auger's penetration and a smaller blast than Popeye-HE. Fire and forget at a surface target within 45 km at sea level. The range grows with height, to 90 km from 10,000 m. Minimum range 7.5 km. No line of sight needed. Climbs high, then dives steeply. If contact is lost it flies to the last known position."
             }
         };
 

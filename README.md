@@ -28,6 +28,7 @@ Press **J** on the point again to clear it. There is one point, shared by all we
 | Chandelier | Nothing: fly toward the area and release | 300 to 3,000 m above the ground |
 | Popeye-HE, Popeye-BB | Selected ground unit, ship or building | 7.5 to 45 km at sea level, up to 90 km from 10,000 m |
 | Derby-LR | Selected aircraft, like the Scimitar | Up to 120 km |
+| Dragon | Up to 6 selected ground units, ships or buildings | 10 to 62 km from 1,000 m, up to 175 km from 10,000 m |
 
 A selected unit that the weapon can use comes before the map point. The LM-50 always uses the point.
 
@@ -69,6 +70,9 @@ One under each wing. Select a ground unit, ship or building and fire: the missil
 **Derby-LR: long-range air-to-air missile (Revoker, Vortex, Ifrit, Alkyon)**
 Up to 120 km, with its own radar and a second boost for the end of the flight. One under each wing of the fighters, two in each bay of the Alkyon. Fired at an aircraft your team has lost, it flies to the last known place and searches there.
 
+**Dragon: pallet of six cruise missiles (C-75, and the MC-260 if that mod is installed)**
+Select up to 6 ground units, ships or buildings and drop the pallet from the cargo bay, at least 1,000 m above the ground. It hangs under a parachute while the missiles leave one after another, open their wings, start their engines, fly high and dive. Each selected target gets one missile; with fewer than 6 targets, some share. The C-75 carries 3 pallets and the MC-260 carries 2, one per press. If contact is lost, a missile flies to the last known position.
+
 **Caracal: targeting pod (A-19 Brawler, Vagrant, CI-22 Cricket, Revoker, Vortex, Ifrit)**
 Shows your team ground units and ships within 20 km and aircraft within 75 km, all around, where it has a clear line of sight. Its laser marks up to 6 targets within 15 km. It hangs under the body, or under the left wing of the three fighters.
 
@@ -107,6 +111,6 @@ GAME_DIR="/path/to/Nuclear Option" ./build.sh
 
 ## Credits and licence
 
-- Code, LM-50, Firefly, Chandelier, Popeye, Derby-LR and Caracal models, drawings and icons: Baeloha, [MIT licence](LICENSE). Made with substantial AI assistance (Claude).
+- Code, LM-50, Firefly, Chandelier, Popeye, Derby-LR, Caracal and Dragon models, drawings and icons: Baeloha, [MIT licence](LICENSE). Made with substantial AI assistance (Claude).
 - The weapons reuse the game's own objects while it runs. No game assets are included in this repository or in the DLL.
 - Aryx's Weapons Pack is by Aryx. Nothing from it is included.

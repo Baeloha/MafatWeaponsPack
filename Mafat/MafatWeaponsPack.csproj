@@ -10,7 +10,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>MafatWeaponsPack</AssemblyName>
     <RootNamespace>MafatWeaponsPack</RootNamespace>
-    <Version>0.14.0</Version>
+    <Version>0.15.2</Version>
     <DebugType>none</DebugType>
     <PathMap>$(MSBuildThisFileDirectory)..=/src</PathMap>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
@@ -32,10 +32,12 @@
     <EmbeddedResource Include="../models/caracal.mesh" LogicalName="Mafat.caracal.mesh" />
     <EmbeddedResource Include="../models/popeye.mesh" LogicalName="Mafat.popeye.mesh" />
     <EmbeddedResource Include="../models/derby.mesh" LogicalName="Mafat.derby.mesh" />
+    <EmbeddedResource Include="../models/dragon.mesh" LogicalName="Mafat.dragon.mesh" />
     <EmbeddedResource Include="../renders/icons/Caracal.png" LogicalName="Mafat.icon_caracal.png" />
     <EmbeddedResource Include="../renders/icons/Popeye-HE.png" LogicalName="Mafat.icon_popeye_he.png" />
     <EmbeddedResource Include="../renders/icons/Popeye-BB.png" LogicalName="Mafat.icon_popeye_bb.png" />
     <EmbeddedResource Include="../renders/icons/Derby-LR.png" LogicalName="Mafat.icon_derby.png" />
+    <EmbeddedResource Include="../renders/icons/Dragon.png" LogicalName="Mafat.icon_dragon.png" />
     <EmbeddedResource Include="../renders/icons/Chandelier.png" LogicalName="Mafat.icon_chandelier.png" />
     <EmbeddedResource Include="../renders/icons/Firefly.png" LogicalName="Mafat.icon_firefly.png" />
     <EmbeddedResource Include="../renders/icons/LM-50.png" LogicalName="Mafat.icon_lm50.png" />
