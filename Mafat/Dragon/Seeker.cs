@@ -9,8 +9,9 @@ namespace Mafat
     internal sealed class DragonSeeker : MissileSeeker
     {
         private readonly DragonTrack track = new DragonTrack();
-        private bool flying, diving, assigned, pulling = true;
-        private float cruise, born;
+        private DragonFlight? flight;
+        private bool credited;
+        private float born;
         private Unit? prey;
 
         public override string GetSeekerType() => "Optical";
@@ -20,13 +21,13 @@ namespace Mafat
 
         public override void Initialize(Unit target, GlobalPosition aimpoint)
         {
-            prey = target ?? DragonLaunches.NextMissile;
-            var place = prey != null ? DragonLaunches.Place(missile.NetworkHQ, prey) : aimpoint;
+            prey = target != null ? target : DragonLaunches.NextMissile;
+            // The game's aimpoint is a place far below the hanging pallet. The target is gone: go where it was.
+            var place = prey != null ? DragonLaunches.Place(missile.NetworkHQ, prey) : DragonLaunches.NextPlace;
             track.See(place.x, place.y, place.z);
             missile.rb.useGravity = false;
             var here = missile.GlobalPosition();
-            cruise = Dragon.CruiseHeight(here.y, HornetSeeker.Ground(here.x, here.z));
-            flying = assigned = true;
+            flight = new DragonFlight(here.y, HornetSeeker.Ground(here.x, here.z));
             born = Time.timeSinceLevelLoad;
             missile.Arm();
             if (prey != null) missile.SetTarget(prey);
@@ -36,62 +37,41 @@ namespace Mafat
         public override void Seek()
         {
             if (missile.disabled) return;
-            if (!flying || !assigned) { missile.Detonate(Vector3.up, false, false); return; }
+            if (flight == null) { missile.Detonate(Vector3.up, false, false); return; }
             float dt = Time.fixedDeltaTime;
             if (!missile.IsTangible() && missile.timeSinceSpawn > 0.5f) missile.SetTangible(true);
             if (Time.timeSinceLevelLoad - born > Dragon.MaxFlight) { missile.Detonate(Vector3.up, true, false); return; }
 
+            Credit();
             Look();
             var here = missile.GlobalPosition();
-            float ground = HornetSeeker.Ground(track.X, track.Z);
-            if (track.Y < ground) track.Y = ground;
-            float dx = track.X - here.x, dz = track.Z - here.z;
-            float groundDistance = Mathf.Sqrt(dx * dx + dz * dz);
-            float height = here.y - track.Y;
+            track.Y = Mathf.Max(track.Y, HornetSeeker.Ground(track.X, track.Z));
             var v = missile.rb.linearVelocity;
-
-            if (pulling)
-            {
-                var level = new Vector3(dx, 0f, dz);
-                if (level.sqrMagnitude < 1f) level = Vector3.ProjectOnPlane(missile.transform.forward, Vector3.up);
-                if (level.sqrMagnitude < 0.1f) level = Vector3.forward;
-                var wantPull = (level.normalized * Dragon.CruiseSpeed + Vector3.up * 40f);
-                var nextPull = Vector3.RotateTowards(v.sqrMagnitude > 1f ? v : Vector3.down * 20f, wantPull, Dragon.PullAcceleration * dt / Math.Max(v.magnitude, 20f), Dragon.PullAcceleration * dt);
-                if (nextPull.sqrMagnitude < 400f) nextPull = nextPull.normalized * 80f;
-                missile.rb.linearVelocity = nextPull;
-                missile.rb.angularVelocity = Vector3.zero;
-                missile.rb.MoveRotation(Quaternion.RotateTowards(missile.rb.rotation, Quaternion.LookRotation(nextPull), 80f * dt));
-                if (nextPull.y > -5f && Vector3.Angle(nextPull, Vector3.up) > 50f && missile.timeSinceSpawn > 1.2f)
-                {
-                    pulling = false;
-                    missile.NetworkseekerMode = Missile.SeekerMode.activeSearch;
-                }
-                if (here.y <= HornetSeeker.Ground(here.x, here.z) + 2f) { missile.Detonate(-missile.transform.forward, true, false); return; }
-                missile.SetAimpoint(here + nextPull * 10f, Vector3.zero);
-                return;
-            }
-
-            if (!diving && Dragon.DiveNow(groundDistance, height))
-                diving = true;
-
-            float distance = Mathf.Sqrt(dx * dx + (track.Y - here.y) * (track.Y - here.y) + dz * dz);
-            if (Dragon.Hit(distance) || here.y <= ground + 2f)
+            var next = (v.x, v.y, v.z);
+            bool pulling = flight.Pulling;
+            var step = flight.Step(ref next, (track.X - here.x, track.Y - here.y, track.Z - here.z), here.y,
+                HornetSeeker.Ground(here.x, here.z), missile.timeSinceSpawn, dt);
+            if (step != DragonStep.Fly)
             {
                 missile.Detonate(-missile.transform.forward, true, false);
                 return;
             }
+            if (pulling && !flight.Pulling) missile.NetworkseekerMode = Missile.SeekerMode.activeSearch;
 
-            var want = diving
-                ? DragonPath.Dive(dx, track.Y - here.y, dz, Dragon.DiveSpeed, dt)
-                : DragonPath.Cruise(dx, cruise - here.y, dz, Dragon.CruiseSpeed);
-            float change = (diving ? Dragon.DiveAcceleration : Dragon.CruiseAcceleration) * dt;
-            var next = DragonPath.Turn((v.x, v.y, v.z), want, change);
             var velocity = new Vector3(next.x, next.y, next.z);
             missile.rb.linearVelocity = velocity;
             missile.rb.angularVelocity = Vector3.zero;
-            if (missile.timeSinceSpawn > 0.4f && velocity.sqrMagnitude > 400f)
-                missile.rb.MoveRotation(Quaternion.RotateTowards(missile.rb.rotation, Quaternion.LookRotation(velocity), 90f * dt));
+            if (pulling || (missile.timeSinceSpawn > 0.4f && velocity.sqrMagnitude > 400f))
+                missile.rb.MoveRotation(Quaternion.RotateTowards(missile.rb.rotation, Quaternion.LookRotation(velocity), (pulling ? 80f : 90f) * dt));
             missile.SetAimpoint(here + velocity * 10f, Vector3.zero);
+        }
+
+        /// <summary>The game counts hits for the plane only while it exists. If it crashed, the pallet would get them: give them to the plane.</summary>
+        private void Credit()
+        {
+            if (credited || missile.timeSinceSpawn < 0.1f) return;
+            credited = true;
+            if (missile.owner is Missile pallet && pallet != null && pallet.ownerID.IsValid) missile.NetworkownerID = pallet.ownerID;
         }
 
         private void Look()

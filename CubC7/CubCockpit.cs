@@ -1,0 +1,427 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace CubC7
+{
+    /// <summary>Everything that moves, lights up or speaks in the cockpit. Only runs for the jet you fly.</summary>
+    public sealed class CubCockpit : MonoBehaviour
+    {
+        // the lamps, in the order they stand on the panel
+        private enum Lamp { Lock, Missile, Master, FlaresLow, Fire, FuelLow, Engine, Controls, Laser, Pod, Gear, Canopy, Tanks, Airbrake, PullUp, Chute }
+        private static readonly int emission = Shader.PropertyToID("_EmissionColor"), baseColor = Shader.PropertyToID("_BaseColor");
+        private static readonly Color yellow = new Color(1f, .72f, .1f), red = new Color(1f, .08f, .04f), green = new Color(.2f, 1f, .3f);
+        private static readonly string[] needleNames = { "spd", "g", "noz", "rpm", "temp", "oil", "fuel", "alt" };
+
+        private Aircraft aircraft = null!;
+        private CubSystems systems = null!;
+        private bool live; private float nextLook, nextFast, nextSlow;
+        private Turbojet? jet; private JetNozzle? nozzle; private LaserDesignator? laser; private MissileWarning? warning; private CockpitWarningLights? gameLights; private Renderer? pullUpLight;
+        private readonly Material?[] lamps = new Material?[16]; private readonly bool[] lit = new bool[16];
+        private readonly Transform?[] needles = new Transform?[8]; private readonly float[] shown = new float[8], wanted = new float[8];
+        private Painter? left, threat, lines, horizon; private readonly StoresView view = new StoresView();
+        private int leftPage, rightPage; private MeshFilter? right;
+        private Canopy? hood;
+        private bool engineHurt, engineDead; private FuelTank[] engineTanks = new FuelTank[0], wingTanks = new FuelTank[0]; private float slowSince = -1f; private bool stalling; private UnitPart[] controls = new UnitPart[0];
+        private FlareEjector? flares;
+        private readonly Dictionary<Unit, (float time, bool locked)> radars = new Dictionary<Unit, (float, bool)>();
+        private readonly List<Threat> radarList = new List<Threat>(), missileList = new List<Threat>();
+        private AudioClip? gamePullUp;
+
+        // ---------------------------------------------------------------- the right screen
+        // The game draws its cockpit picture (1024 x 512) by itself. We move its camera picture to the right, next to the radar map, and show pieces of it.
+        private static readonly Rect camera = Rect.MinMaxRect(82f, -66f, 505f, 215f), map = Rect.MinMaxRect(-418f, -104f, -60f, 254f);
+        private const float HalfW = .0835f, HalfH = .1078f;
+        private static readonly Mesh?[] rightPages = new Mesh?[3];
+
+        internal static Mesh RightScreen(int page)
+        {
+            if (rightPages[page] != null) return rightPages[page]!;
+            var p = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+            void Piece(float x0, float y0, float x1, float y1, Rect from)
+            {
+                int n = p.Count;
+                p.Add(new Vector3(x0, y0)); p.Add(new Vector3(x0, y1)); p.Add(new Vector3(x1, y1)); p.Add(new Vector3(x1, y0));
+                float u0 = (from.xMin + 512f) / 1024f, u1 = (from.xMax + 512f) / 1024f, v0 = (from.yMin + 256f) / 512f, v1 = (from.yMax + 256f) / 512f;
+                uv.Add(new Vector2(u0, v0)); uv.Add(new Vector2(u0, v1)); uv.Add(new Vector2(u1, v1)); uv.Add(new Vector2(u1, v0));
+                t.AddRange(new[] { n, n + 1, n + 2, n, n + 2, n + 3 });
+            }
+            if (page == 0)
+            {
+                float split = HalfH - 2f * HalfW * camera.height / camera.width, half = (split + HalfH) / 2f - .001f;
+                Piece(-HalfW, split, HalfW, HalfH, camera); Piece(-half, -HalfH, half, split - .002f, map);
+            }
+            else if (page == 1)
+            {
+                // the middle of the camera picture, as large as the screen allows
+                float w = camera.height * HalfW / HalfH; var c = camera.center;
+                Piece(-HalfW, -HalfH, HalfW, HalfH, new Rect(c.x - w / 2f, camera.yMin, w, camera.height));
+            }
+            else Piece(-HalfW, -HalfW, HalfW, HalfW, map);
+            var m = new Mesh { name = "cub_right_" + page, hideFlags = HideFlags.DontUnloadUnusedAsset };
+            m.SetVertices(p); m.SetUVs(0, uv); m.SetNormals(p.Select(_ => Vector3.back).ToList()); m.SetTriangles(t, 0); m.RecalculateTangents(); m.RecalculateBounds();
+            return rightPages[page] = m;
+        }
+
+        /// <summary>A copy of the Revoker's cockpit picture with the camera moved to the right half. The weapon list there is replaced by our left screen.</summary>
+        internal static GameObject ScreenLayout(GameObject from, Transform holder)
+        {
+            var go = Instantiate(from, holder); go.name = "CubC7_tacScreen";
+            var canvas = go.transform.Find("Canvas") ?? throw new InvalidOperationException("the cockpit picture has no Canvas");
+            foreach (string n in new[] { "TargetCam", "LandingCam" })
+            {
+                var r = canvas.Find(n) as RectTransform;
+                if (r == null) { Plugin.Log.LogWarning("cockpit picture: no " + n); continue; }
+                r.anchoredPosition = new Vector2(293.5f, 74.5f); r.localScale = Vector3.one * (1.472f * .8f);
+            }
+            var weapons = go.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "WeaponPanel");
+            if (weapons != null)
+            {
+                foreach (var p in weapons.GetComponentsInChildren<PylonIndicator>(true)) DestroyImmediate(p);
+                weapons.gameObject.SetActive(false);
+            }
+            return go;
+        }
+
+        // ---------------------------------------------------------------- start
+        private void Awake()
+        {
+            aircraft = GetComponent<Aircraft>(); systems = GetComponent<CubSystems>();
+            // all found now: when the jet starts to fly, the game takes its parts out from under it
+            foreach (var r in GetComponentsInChildren<Renderer>(true)) parts[r.name] = r;
+            jet = GetComponent<Turbojet>(); nozzle = GetComponentInChildren<JetNozzle>(true); laser = GetComponentInChildren<LaserDesignator>(true); hood = GetComponentInChildren<Canopy>(true);
+            controls = GetComponentsInChildren<ControlSurface>(true).Select(c => c.GetComponent<UnitPart>()).Where(p => p != null).ToArray();
+            // the two tanks in the body lie around the engine
+            var tanks = GetComponentsInChildren<FuelTank>(true);
+            engineTanks = tanks.Where(t => !t.name.StartsWith("wing")).ToArray(); wingTanks = tanks.Except(engineTanks).ToArray();
+            foreach (var t in GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name.StartsWith("c_needle_")) { int i = Array.IndexOf(needleNames, t.name.Substring(9)); if (i >= 0) { needles[i] = t; t.localRotation = Quaternion.Euler(0f, 0f, 135f); } }
+            }
+        }
+
+        private readonly Dictionary<string, Renderer> parts = new Dictionary<string, Renderer>();
+        private Renderer? Part(string name) => parts.TryGetValue(name, out var r) && r != null ? r : null;
+
+        private void Begin()
+        {
+            live = true;
+            warning = aircraft.GetMissileWarningSystem();
+            gameLights = aircraft.cockpitWarningLights;
+            if (gameLights != null) { pullUpLight = Priv.Get<CockpitWarningLights, Renderer>(gameLights, "terrainWarningRenderer"); gamePullUp = Priv.Get<CockpitWarningLights, AudioClip>(gameLights, "terrainWarningClip"); }
+            aircraft.countermeasureManager.TryGetFlareEjector(out flares);
+            aircraft.onRadarWarning += RadarSeen;
+            if (jet != null) { jet.OnEngineDamage += EngineHurt; jet.OnEngineDisable += EngineDead; }
+
+            for (int i = 0; i < 16; i++)
+            {
+                var r = Part("c_lamp" + i); if (r == null) continue;
+                var m = lamps[i] = r.material; m.SetTexture("_EmissionMap", Texture2D.whiteTexture); m.EnableKeyword("_EMISSION"); lit[i] = true; Light((Lamp)i, false);
+            }
+            Painter? Screen(string part, float w, float h, float scale) { var r = Part(part); return r == null ? null : new Painter(part, r, w, h, scale); }
+            left = Screen("c_left", 930f, 1200f, .75f); threat = Screen("c_threat", 720f, 720f, .7f); lines = Screen("c_keypad", 520f, 660f, .5f); horizon = Screen("c_adi", 500f, 500f, .5f);
+            var screen = Part("targetScreen"); if (screen != null) right = screen.GetComponent<MeshFilter>();
+            Warnings.Start(gameObject); GameVoice();
+            Plugin.Log.LogInfo("Cub C7 cockpit started");
+        }
+
+        private void OnDestroy()
+        {
+            if (!live) return;
+            if (aircraft != null) aircraft.onRadarWarning -= RadarSeen;
+            left?.Release(); threat?.Release(); lines?.Release(); horizon?.Release();
+        }
+
+        private void EngineHurt() => engineHurt = true;
+        private void EngineDead() => engineHurt = engineDead = true; // the game's own report for this is "engine fire"
+
+        private static readonly HarmonyLib.AccessTools.FieldRef<FuelTank, bool> burning = HarmonyLib.AccessTools.FieldRefAccess<FuelTank, bool>("onFire");
+        private static bool Burns(FuelTank[] tanks) { foreach (var t in tanks) if (t != null && burning(t)) return true; return false; }
+
+        private bool EngineFire => engineDead || jet != null && jet.engineFire || Burns(engineTanks);
+
+        /// <summary>Too slow for the weight, or the nose too far above the flight path. Quiet on the runway and during the last metres of a landing.</summary>
+        private bool Stall()
+        {
+            const float area = 40f, steepest = 27f; // m2 of wing, foreplanes and body; degrees: past the limiter (24), before the lift breaks down (32)
+            var body = aircraft.cockpit; if (body == null || body.rb == null) return false;
+            bool landing = aircraft.gearState == LandingGear.GearState.LockedExtended && aircraft.radarAlt < 12f;
+            if (aircraft.radarAlt < 4f || landing) { slowSince = -1f; return stalling = false; }
+            var flow = body.transform.InverseTransformDirection(body.rb.linearVelocity);
+            float angle = Mathf.Atan2(-flow.y, flow.z) * Mathf.Rad2Deg, margin = stalling ? 1.06f : 1f; // a little later off than on: no flicker
+            Builder.Delta(24f * Mathf.Deg2Rad, out float lift, out _);
+            float slowest = Mathf.Sqrt(2f * aircraft.GetMass() * 9.81f / (Mathf.Max(aircraft.airDensity, .05f) * area * lift));
+            bool now = aircraft.speed < slowest * 1.03f * margin || angle > steepest / margin && aircraft.speed > 25f;
+            if (!now) { slowSince = -1f; return stalling = false; }
+            if (slowSince < 0f) slowSince = Time.time;
+            return stalling = stalling || Time.time - slowSince > .25f;
+        }
+
+        /// <summary>The game says "terrain" itself; while our voice is on, it says "pull up" with ours instead.</summary>
+        private void GameVoice()
+        {
+            if (gameLights != null) Priv.Set(gameLights, "terrainWarningClip", Plugin.Voice.Value ? Warnings.PullUp : gamePullUp);
+        }
+
+        private void RadarSeen(Aircraft.OnRadarWarning e)
+        {
+            if (e.emitter != null) radars[e.emitter] = (Time.time, e.isTarget);
+        }
+
+        // ---------------------------------------------------------------- every frame
+        private void Update()
+        {
+            if (!live)
+            {
+                if (Time.time < nextLook) return;
+                nextLook = Time.time + .4f;
+                if (aircraft == null || aircraft.disabled || !GameManager.IsLocalAircraft(aircraft) || aircraft.GetMissileWarningSystem() == null) return;
+                try { Begin(); }
+                catch (Exception e) { Plugin.Log.LogError("the Cub's cockpit could not start: " + e); enabled = false; return; }
+            }
+            if (aircraft.disabled || !GameManager.IsLocalAircraft(aircraft)) { Warnings.Quiet(); return; }
+
+            if (Input.GetKeyDown(Plugin.LeftPage.Value)) { leftPage = (leftPage + 1) % 2; nextSlow = 0f; }
+            if (Input.GetKeyDown(Plugin.RightPage.Value) && right != null) { rightPage = (rightPage + 1) % 3; right.sharedMesh = RightScreen(rightPage); }
+            if (Input.GetKeyDown(Plugin.VoiceKey.Value)) { Plugin.Voice.Value = !Plugin.Voice.Value; GameVoice(); }
+
+            Needles();
+            if (Time.time >= nextFast) { nextFast = Time.time + .05f; Lamps(); Warnings.Tick(); if (horizon != null) DrawHorizon(horizon); }
+            if (Time.time >= nextSlow) { nextSlow = Time.time + .1f; DrawThreats(); if (left != null) DrawLeft(left); if (lines != null) DrawLines(lines); }
+        }
+
+        private float FuelInside => aircraft.GetFuelTanks().Where(t => t != null).Sum(t => t.fuelMass) - systems.TankFuel;
+        private float Afterburner => nozzle == null || jet == null ? 0f : Mathf.InverseLerp(.9f, 1f, aircraft.GetInputs().throttle) * (jet.GetRPMRatio() > .5f ? 1f : 0f);
+
+        private void Needles()
+        {
+            float rpm = jet == null ? 0f : jet.GetRPMRatio(), ab = Afterburner, thrust = jet == null ? 0f : jet.GetThrustRatio();
+            wanted[0] = aircraft.speed * 3.6f / 1600f; wanted[1] = (aircraft.gForce + 3f) / 12f; wanted[2] = Mathf.Lerp(Mathf.Lerp(.35f, .12f, thrust), .95f, ab); wanted[3] = rpm / 1.1f;
+            wanted[4] = rpm <= .01f ? .03f : .30f + .38f * thrust + .08f * ab + (EngineFire ? .24f : 0f); wanted[5] = engineHurt ? rpm * .15f : rpm * .7f;
+            wanted[6] = FuelInside / .8f / 6000f; wanted[7] = aircraft.transform.GlobalPosition().y / 10000f;
+            float k = 1f - Mathf.Exp(-Time.deltaTime * 6f);
+            for (int i = 0; i < 8; i++)
+            {
+                shown[i] += (Mathf.Clamp(wanted[i], -.02f, 1.02f) - shown[i]) * k;
+                if (needles[i] != null) needles[i]!.localRotation = Quaternion.Euler(0f, 0f, 135f - 270f * shown[i]);
+            }
+        }
+
+        // ---------------------------------------------------------------- lamps
+        private void Light(Lamp l, bool on)
+        {
+            int i = (int)l; if (lit[i] == on) return;
+            lit[i] = on; var m = lamps[i]; if (m == null) return;
+            var c = l is Lamp.Laser or Lamp.Pod or Lamp.Tanks ? green : l is Lamp.Missile or Lamp.Master or Lamp.Fire or Lamp.Engine or Lamp.Gear or Lamp.PullUp ? red : yellow;
+            m.SetColor(emission, on ? c * 4.5f : c * .02f); m.SetColor(baseColor, on ? c : Color.Lerp(c, Color.black, .82f));
+        }
+
+        private void Lamps()
+        {
+            bool blink = Time.time % .3f < .15f, slow = Time.time % .8f < .5f;
+            bool missile = warning != null && warning.knownMissiles.Any(m => m != null && !m.disabled);
+            bool locked = radars.Any(r => r.Value.locked && Time.time - r.Value.time < 5f && r.Key != null && !r.Key.disabled);
+            bool engineFire = EngineFire, fire = engineFire || Burns(wingTanks), stall = Stall(), broken = controls.Any(p => p == null || p.IsDetached() || p.hitPoints < 40f);
+            int flaresLeft = flares == null ? 0 : flares.ammo, flaresFull = flares == null ? 0 : flares.GetMaxAmmo();
+            float low = aircraft.GetFuelLevel(); bool fuelLow = low < .18f, few = flaresFull > 0 && flaresLeft <= flaresFull / 4;
+            bool moving = aircraft.gearState is LandingGear.GearState.Extending or LandingGear.GearState.Retracting;
+            bool forgot = !aircraft.gearDeployed && aircraft.radarAlt < 150f && aircraft.speed < 105f && aircraft.GetInputs().throttle < .5f;
+            bool pull = pullUpLight != null && pullUpLight.enabled, open = hood != null && hood.OpenAmount > .02f;
+
+            Light(Lamp.Lock, locked); Light(Lamp.Missile, missile && blink); Light(Lamp.Master, (missile || fire || engineHurt || broken || pull) && slow || stall && blink); Light(Lamp.FlaresLow, few);
+            Light(Lamp.Fire, fire && slow); Light(Lamp.FuelLow, fuelLow); Light(Lamp.Engine, engineHurt); Light(Lamp.Controls, broken); Light(Lamp.Laser, laser != null && laser.LasedTargetCount() > 0);
+            Light(Lamp.Pod, HasPod()); Light(Lamp.Gear, moving ? slow : forgot && blink); Light(Lamp.Canopy, open); Light(Lamp.Tanks, systems.TanksOn > 0); Light(Lamp.Airbrake, aircraft.GetInputs().throttle <= 0f && aircraft.speed > 15f);
+            Light(Lamp.PullUp, pull && blink); Light(Lamp.Chute, systems.ChuteOut);
+
+            Warnings.Locked = locked; Warnings.Missile = missile; Warnings.Engine = engineHurt && !engineFire; Warnings.Fire = engineFire; Warnings.Stall = stall; Warnings.FuelLow = fuelLow && aircraft.speed > 30f; Warnings.FlaresLow = few;
+            Warnings.TanksOn = systems.TanksOn; Warnings.TankFuel = systems.TankFuel; Warnings.Chute = systems.ChuteOut;
+        }
+
+        private static bool IsPod(WeaponMount m) => m.name.IndexOf("pod", StringComparison.OrdinalIgnoreCase) >= 0 && (m.info == null || !m.info.gun) && m.name.IndexOf("Rocket", StringComparison.OrdinalIgnoreCase) < 0
+            || (m.mountName ?? "").IndexOf("pod", StringComparison.OrdinalIgnoreCase) >= 0 && (m.mountName ?? "").IndexOf("target", StringComparison.OrdinalIgnoreCase) >= 0;
+        private bool HasPod() => aircraft.weaponManager.hardpointSets.Any(s => s.mount.WeaponMount != null && IsPod(s.mount.WeaponMount));
+
+        // ---------------------------------------------------------------- screens
+        private void DrawHorizon(Painter p)
+        {
+            var f = transform.forward; float pitch = Mathf.Asin(Mathf.Clamp(f.y, -1f, 1f)) * Mathf.Rad2Deg;
+            var level = Vector3.Cross(Vector3.up, f); // points right when flying level
+            float bank = level.sqrMagnitude < .0004f ? 0f : -Vector3.SignedAngle(level, transform.right, f);
+            Pages.Horizon(p.Sheet, pitch, bank); p.Paint(Color.black);
+        }
+
+        private float Bearing(Vector3 to)
+        {
+            var d = to - transform.position; d.y = 0f; var f = transform.forward; f.y = 0f;
+            return Vector3.SignedAngle(f, d, Vector3.up);
+        }
+
+        private void DrawThreats()
+        {
+            if (threat == null) return;
+            radarList.Clear(); missileList.Clear();
+            foreach (var gone in radars.Where(r => r.Key == null || r.Key.disabled || Time.time - r.Value.time > 9f).Select(r => r.Key).ToArray()) radars.Remove(gone);
+            foreach (var r in radars)
+            {
+                string label = r.Key is Aircraft a ? Short(a.definition.code) : r.Key is Ship ? "SH" : "SA";
+                radarList.Add(new Threat { Bearing = Bearing(r.Key.transform.position), Far = Vector3.Distance(r.Key.transform.position, transform.position) / 60000f, Label = label, Locked = r.Value.locked && Time.time - r.Value.time < 5f });
+            }
+            if (warning != null)
+                foreach (var m in warning.knownMissiles)
+                    if (m != null && !m.disabled) missileList.Add(new Threat { Bearing = Bearing(m.transform.position), Far = Vector3.Distance(m.transform.position, transform.position) / 15000f, Label = "M" });
+            Pages.Threats(threat.Sheet, radarList, missileList, Time.time % .4f < .25f); threat.Paint(new Color(.004f, .012f, .008f));
+        }
+
+        /// <summary>"FS-12" becomes "12", "SFB-81" "81", "KR-67" "67": two signs fit best on the small round display.</summary>
+        private static string Short(string? code)
+        {
+            if (string.IsNullOrEmpty(code)) return "A";
+            int dash = code!.IndexOf('-'); string s = dash >= 0 && dash < code.Length - 1 ? code.Substring(dash + 1) : code;
+            return s.Length > 3 ? s.Substring(0, 3) : s;
+        }
+
+        private void DrawLeft(Painter p)
+        {
+            if (leftPage == 0) { ReadStores(); Pages.Stores(p.Sheet, view); }
+            else
+            {
+                float inside = FuelInside, rpm = jet == null ? 0f : jet.GetRPMRatio(); var i = aircraft.GetInputs(); bool broken = lit[(int)Lamp.Controls];
+                Pages.Systems(p.Sheet, new (string, string, int)[]
+                {
+                    ("FUEL INSIDE", $"{inside:0} KG", aircraft.GetFuelLevel() < .18f ? 2 : 0), ("DROP TANKS", systems.TanksOn > 0 ? $"{systems.TanksOn}  {systems.TankFuel:0} KG" : "NONE", systems.TanksOn > 0 && systems.TankFuel < 1f ? 1 : 0),
+                    ("ENGINE", EngineFire ? "FIRE" : engineHurt ? "DAMAGED" : $"{rpm * 100f:0} %", engineHurt || EngineFire ? 2 : 0), ("AFTERBURNER", Afterburner > .01f ? "ON" : "OFF", Afterburner > .01f ? 1 : 0),
+                    ("WEIGHT", $"{aircraft.GetMass() / 1000f:0.0} T", 0), ("G", $"{aircraft.gForce:0.0}", Mathf.Abs(aircraft.gForce) > 7f ? 1 : 0),
+                    ("CONTROLS", broken ? "DAMAGED" : "GOOD", broken ? 2 : 0), ("WHEELS", aircraft.gearState == LandingGear.GearState.LockedExtended ? "DOWN" : aircraft.gearState == LandingGear.GearState.LockedRetracted ? "UP" : "MOVING", 0),
+                    ("AIR BRAKES", i.throttle <= 0f ? "OUT" : "IN", 0), ("PARACHUTE", systems.ChuteOut ? "OPEN" : "READY", systems.ChuteOut ? 1 : 0),
+                    ("RADAR", aircraft.radar != null && aircraft.radar.activated ? "ON" : "OFF", 0), ("TARGETS", aircraft.weaponManager.GetTargetList().Count.ToString(), 0),
+                    ("TARGET LASER", laser != null && laser.LasedTargetCount() > 0 ? "ON" : "OFF", 0), ("VOICE", Plugin.Voice.Value ? "ON" : "OFF", 0),
+                });
+            }
+            p.Paint(new Color(.0012f, .0021f, .003f));
+        }
+
+        private void ReadStores()
+        {
+            var now = aircraft.weaponManager.currentWeaponStation; var chosen = now?.WeaponInfo;
+            view.Weapon = chosen == null ? "" : string.IsNullOrEmpty(chosen.shortName) ? chosen.weaponName ?? "" : chosen.shortName;
+            view.WeaponLeft = now?.Ammo ?? 0; view.GunSelected = chosen != null && chosen.gun;
+            view.Flares = flares == null ? 0 : flares.ammo; view.FlaresFull = flares == null ? 1 : Mathf.Max(1, flares.GetMaxAmmo());
+            view.Rounds = 0;
+            foreach (var s in aircraft.weaponStations) if (s.WeaponInfo != null && s.WeaponInfo.gun) view.Rounds += s.Ammo;
+            for (int i = 0; i < 9; i++) view.At[i] = default;
+            foreach (var set in aircraft.weaponManager.hardpointSets)
+                foreach (var place in set.hardpoints)
+                {
+                    int i = place.HardpointIndex; if (i < 0 || i > 8) continue;
+                    var mount = place.mount.WeaponMount; var hung = place.GetSpawnedPrefab(); if (mount == null || hung == null) continue;
+                    var info = mount.info; int have = 0;
+                    if (aircraft.weaponManager.HardpointsIndexes.TryGetValue(i, out var list)) foreach (var w in list) if (w != null && w.gameObject.activeInHierarchy) have += w.GetAmmoTotal();
+                    bool tank = hung.TryGetComponent<CubTank>(out _), pod = IsPod(mount);
+                    string label = tank ? "TANK" : info != null && !string.IsNullOrEmpty(info.shortName) ? info.shortName : mount.mountName ?? "";
+                    view.At[i] = new Store
+                    {
+                        Kind = tank ? StoreKind.Tank : pod ? StoreKind.Pod : info != null && (info.bomb || info.glideBomb) ? StoreKind.Bomb : StoreKind.Missile, Label = label.ToUpperInvariant(),
+                        Left = have, Full = mount.ammo, Selected = !tank && info != null && info == chosen
+                    };
+                }
+        }
+
+        private void DrawLines(Painter p)
+        {
+            float heading = Mathf.Repeat(Mathf.Atan2(transform.forward.x, transform.forward.z) * Mathf.Rad2Deg, 360f);
+            string last; Color32 c = Pages.Green;
+            if (lit[(int)Lamp.Missile] || Warnings.Missile) { last = "EVADE"; c = Pages.Red; }
+            else if (Warnings.Stall) { last = "STALL"; c = Pages.Red; }
+            else if (Warnings.Fire) { last = "ENG FIRE"; c = Pages.Red; }
+            else if (Warnings.Locked) { last = "LOCKED"; c = Pages.Yellow; }
+            else if (systems.ChuteOut) { last = "CHUTE"; c = Pages.Yellow; }
+            else if (systems.TanksOn > 0) last = "TANKS " + systems.TanksOn;
+            else last = "READY";
+            var level = NetworkSceneSingleton<LevelInfo>.i; // the time of day in the mission
+            string clock = level == null ? "TIME --:--" : "TIME " + UnitConverter.TimeOfDay(Mathf.Repeat(level.timeOfDay, 24f), false);
+            Pages.Lines(p.Sheet, $"HDG    {heading:000}", $"SPD {aircraft.speed * 3.6f,6:0}", $"ALT {aircraft.transform.GlobalPosition().y,6:0}", last, c, clock); p.Paint(new Color(.003f, .009f, .005f));
+        }
+    }
+
+    /// <summary>The warning tones and the voice. One voice line at a time, the most important first.</summary>
+    internal static class Warnings
+    {
+        public static bool Locked, Missile, Stall, Fire, Engine, FuelLow, FlaresLow, Chute; public static int TanksOn; public static float TankFuel;
+        public static AudioClip? PullUp;
+        private static AudioSource? voice, tone;
+        private static AudioClip? beep, alarm, buzzer, bell; private static readonly Dictionary<string, AudioClip> lines = new Dictionary<string, AudioClip>();
+        private static float saidMissile, saidLock, saidStall, saidFire, nextBeep, fireSince; private static int fireCalls; private static bool wasLocked, wasMissile, saidEngine, saidFuel, saidFlares, saidTanks, saidChute;
+
+        public static void Start(GameObject jet)
+        {
+            if (lines.Count == 0)
+            {
+                foreach (string n in new[] { "missile", "lock", "fuel", "pullup", "flares", "tanks", "chute", "engine", "stall", "fire" }) lines[n] = Assets.Sound("voice_" + n + ".wav");
+                PullUp = lines["pullup"];
+                beep = Tone("beep", .34f, t => t < .12f || t > .2f && t < .32f ? 940f : 0f);
+                buzzer = Tone("buzzer", .22f, t => t < .14f ? 330f : 0f);
+                bell = Tone("bell", .6f, t => t < .3f ? 720f : 540f);
+                alarm = Tone("alarm", .36f, t => t < .18f ? 1250f : 850f);
+            }
+            AudioSource New(string n)
+            {
+                var a = new GameObject(n).AddComponent<AudioSource>(); a.transform.SetParent(jet.transform, false);
+                a.outputAudioMixerGroup = SoundManager.i.InterfaceMixer; a.spatialBlend = 0f; a.playOnAwake = false; a.bypassListenerEffects = true; a.dopplerLevel = 0f; return a;
+            }
+            voice = New("cub_voice"); tone = New("cub_tones");
+            Locked = Missile = Stall = Fire = Engine = FuelLow = FlaresLow = Chute = wasLocked = wasMissile = saidEngine = saidFuel = saidFlares = saidTanks = saidChute = false;
+            TanksOn = 0; TankFuel = 0f; saidMissile = saidLock = saidStall = saidFire = fireSince = -99f; fireCalls = 0; nextBeep = 0f;
+        }
+
+        private static AudioClip Tone(string name, float length, Func<float, float> pitch)
+        {
+            const int rate = 22050; var f = new float[(int)(length * rate)]; double phase = 0; float loud = 0f;
+            for (int i = 0; i < f.Length; i++)
+            {
+                float hz = pitch(i / (float)rate); if (hz > 0f) phase += hz / rate;
+                loud += ((hz > 0f && i < f.Length - 90 ? 1f : 0f) - loud) * .06f; // no clicks
+                double s = Math.Sin(phase * 2 * Math.PI); f[i] = (float)(s + .3 * Math.Sin(phase * 6 * Math.PI)) * .5f * loud;
+            }
+            return Assets.Clip(name, f, rate);
+        }
+
+        public static void Quiet() { if (tone != null && tone.isPlaying) tone.Stop(); if (voice != null && voice.isPlaying) voice.Stop(); }
+
+        private static bool Say(string line, bool urgent = false)
+        {
+            if (voice == null) return false;
+            if (!Plugin.Voice.Value) return true; // counts as said
+            if (voice.isPlaying && !urgent) return false;
+            voice.Stop(); voice.clip = lines[line]; voice.volume = Plugin.VoiceVolume.Value; voice.Play();
+            return true;
+        }
+
+        public static void Tick()
+        {
+            if (tone == null) return;
+            float now = Time.time;
+            if (!Fire) { fireSince = -99f; fireCalls = 0; } else if (fireSince < 0f) fireSince = now;
+            // tones: a fast alarm while a missile is coming, a low buzzer in a stall, a slow two-tone for the first seconds of an engine fire, a double beep while a radar holds the jet
+            var loop = Missile ? alarm : Stall ? buzzer : Fire && now - fireSince < 5f ? bell : null;
+            if (loop != null) { if (tone.clip != loop || !tone.isPlaying) { tone.Stop(); tone.clip = loop; tone.loop = true; tone.volume = Plugin.VoiceVolume.Value * .45f; tone.Play(); } }
+            else
+            {
+                if (tone.loop) { tone.Stop(); tone.loop = false; }
+                if (Locked && now >= nextBeep) { nextBeep = now + 1.6f; tone.clip = beep; tone.volume = Plugin.VoiceVolume.Value * .4f; tone.Play(); }
+            }
+            // voice
+            if (Missile && (!wasMissile || now - saidMissile > 5f)) { if (Say("missile", !wasMissile)) saidMissile = now; wasMissile = true; }
+            if (!Missile) wasMissile = false;
+            if (Stall && now - saidStall > 3.5f && !Missile && Say("stall")) saidStall = now;
+            if (Fire && fireCalls < 3 && now - saidFire > 6f && Say("fire")) { saidFire = now; fireCalls++; }
+            if (Locked && !wasLocked && !Missile && now - saidLock > 12f && Say("lock")) saidLock = now;
+            wasLocked = Locked;
+            if (Engine && !saidEngine) saidEngine = Say("engine");
+            if (FuelLow && !saidFuel) saidFuel = Say("fuel"); if (!FuelLow) saidFuel = false;
+            if (FlaresLow && !saidFlares) saidFlares = Say("flares"); if (!FlaresLow) saidFlares = false;
+            if (TanksOn > 0 && TankFuel < 1f) { if (!saidTanks) saidTanks = Say("tanks"); } else saidTanks = false;
+            if (Chute && !saidChute) saidChute = Say("chute"); if (!Chute) saidChute = false;
+        }
+    }
+}

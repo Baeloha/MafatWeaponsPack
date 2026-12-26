@@ -10,7 +10,9 @@ namespace Mafat
     {
         private Aircraft? carrier;
         private Unit[] targets = Array.Empty<Unit>();
-        private int next;
+        private GlobalPosition[] places = Array.Empty<GlobalPosition>();
+        private readonly DragonHang hang = new DragonHang();
+        private readonly DragonReleases releases = new DragonReleases();
         private float born;
         private bool chute, hanging;
 
@@ -24,6 +26,9 @@ namespace Mafat
             carrier = missile.owner as Aircraft;
             targets = DragonLaunches.Next(carrier);
             if (targets.Length == 0 && target != null) targets = new[] { target };
+            places = new GlobalPosition[targets.Length];
+            for (int i = 0; i < targets.Length; i++)
+                if (targets[i] != null) places[i] = DragonLaunches.Place(missile.NetworkHQ, targets[i]);
             born = Time.timeSinceLevelLoad;
             missile.rb.useGravity = true;
             missile.SetTarget(null);
@@ -49,22 +54,23 @@ namespace Mafat
                 missile.rb.useGravity = false;
                 var sink = new Vector3(v.x * 0.92f, -Dragon.PalletSink, v.z * 0.92f);
                 missile.rb.linearVelocity = Vector3.Lerp(v, sink, 0.15f);
-                var noseDown = Quaternion.LookRotation(Vector3.down, Vector3.ProjectOnPlane(missile.transform.forward, Vector3.up).sqrMagnitude > 0.01f
-                    ? Vector3.ProjectOnPlane(-missile.transform.up, Vector3.down).normalized : Vector3.forward);
-                missile.rb.MoveRotation(Quaternion.RotateTowards(missile.rb.rotation, noseDown, 50f * Time.fixedDeltaTime));
-                hanging = Vector3.Angle(missile.transform.forward, Vector3.down) < 25f;
+                Vector3 nose = missile.transform.forward, up = missile.transform.up;
+                var top = hang.Top((nose.x, nose.y, nose.z), (up.x, up.y, up.z));
+                var noseDown = Quaternion.LookRotation(Vector3.down, new Vector3(top.x, 0f, top.z));
+                missile.rb.angularVelocity = Vector3.zero;
+                missile.rb.MoveRotation(Quaternion.RotateTowards(missile.rb.rotation, noseDown, Dragon.PalletTurn * Time.fixedDeltaTime));
+                hanging = Vector3.Angle(nose, Vector3.down) < Dragon.HangAngle;
             }
 
-            if (chute && hanging && next < Dragon.Missiles && age >= Dragon.FirstRelease + next * Dragon.ReleaseEvery)
+            if (releases.Next(age, chute && hanging))
             {
-                if (next == 0) missile.NetworkseekerMode = Missile.SeekerMode.activeSearch;
-                Release(next);
-                next++;
+                if (releases.Out == 1) missile.NetworkseekerMode = Missile.SeekerMode.activeSearch;
+                Release(releases.Out - 1);
             }
 
             var here = missile.GlobalPosition();
             float ground = HornetSeeker.Ground(here.x, here.z);
-            if (next >= Dragon.Missiles && age >= Dragon.FirstRelease + Dragon.Missiles * Dragon.ReleaseEvery + 1.5f)
+            if (releases.Done(age))
             {
                 missile.Networkdisabled = true;
                 Destroy(missile.gameObject, 2f);
@@ -80,13 +86,20 @@ namespace Mafat
         {
             var prefab = DragonLoadout.MissilePrefab;
             if (prefab == null) { Plugin.Log.LogError("[Dragon] no missile to drop"); return; }
-            var map = DragonRules.Assign(Math.Max(targets.Length, 1));
-            Unit? prey = targets.Length == 0 ? null : targets[map[i] % targets.Length];
+            var alive = new bool[targets.Length];
+            for (int t = 0; t < targets.Length; t++)
+            {
+                alive[t] = targets[t] != null && !targets[t].disabled;
+                if (alive[t]) places[t] = DragonLaunches.Place(missile.NetworkHQ, targets[t]);
+            }
+            int pick = DragonRules.Pick(i, alive);
+            Unit? prey = pick >= 0 && alive[pick] ? targets[pick] : null;
             var socket = i < DragonModel.Sockets.Length ? DragonModel.Sockets[i] : Vector3.zero;
             var pos = missile.transform.TransformPoint(socket);
             var nose = missile.transform.forward;
             if (nose.sqrMagnitude < 0.1f) nose = Vector3.down;
             DragonLaunches.NextMissile = prey;
+            DragonLaunches.NextPlace = pick >= 0 ? places[pick] : missile.GlobalPosition();
             try
             {
                 NetworkSceneSingleton<Spawner>.i.SpawnMissile(prefab, pos, Quaternion.LookRotation(nose),

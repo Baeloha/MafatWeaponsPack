@@ -71,7 +71,7 @@ namespace Mafat
         public Transform[] Rounds = Array.Empty<Transform>();
         public Transform? Canopy;
         private Missile missile = null!;
-        private float open = -1;
+        private float open = -1, letting = -1;
 
         public void Build(bool withRounds)
         {
@@ -114,7 +114,8 @@ namespace Mafat
                 Canopy.localScale = Vector3.one * Mathf.SmoothStep(0.08f, 1f, open / 1.2f);
             }
             if (mode != Missile.SeekerMode.activeSearch) return;
-            int gone = Mathf.Clamp(Mathf.FloorToInt((missile.timeSinceSpawn - Dragon.FirstRelease) / Dragon.ReleaseEvery) + 1, 0, Rounds.Length);
+            letting = letting < 0 ? 0 : letting + Time.deltaTime; // counted from the first real release: the host sets the mode with it
+            int gone = Mathf.Clamp(Mathf.FloorToInt(letting / Dragon.ReleaseEvery) + 1, 0, Rounds.Length);
             for (int i = 0; i < gone && i < Rounds.Length; i++)
                 if (Rounds[i] != null) Rounds[i].gameObject.SetActive(false);
         }

@@ -272,9 +272,10 @@ namespace Mafat
             private static readonly AccessTools.FieldRef<Weapon, Hardpoint> hardpoint =
                 AccessTools.FieldRefAccess<Weapon, Hardpoint>("hardpoint");
 
-            private static void Postfix(MountedMissile __instance)
+            private static void Postfix(MountedMissile __instance, Unit owner)
             {
                 if (!Is(__instance.info)) return;
+                DragonLaunches.Leaving(owner, __instance.priority);
                 var at = hardpoint(__instance);
                 if (at?.bayDoors == null) return;
                 float open = Mathf.Max(Dragon.DoorOpenFor(__instance.priority), at.doorOpenDuration);

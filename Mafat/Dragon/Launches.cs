@@ -12,10 +12,12 @@ namespace Mafat
     /// <summary>One pallet per press, above 1,000 m, at up to 6 selected surface targets.</summary>
     internal static class DragonLaunches
     {
-        private static float lastTrigger = -1, nextMessage;
+        private static float nextMessage;
+        private static readonly DragonTrigger trigger = new DragonTrigger();
         private static Aircraft? aiCarrier;
         private static readonly Dictionary<uint, DragonOrders<Unit>> orders = new Dictionary<uint, DragonOrders<Unit>>();
         internal static Unit? NextMissile;
+        internal static GlobalPosition NextPlace;
 
         private static void Say(string text)
         {
@@ -144,9 +146,10 @@ namespace Mafat
                 var a = ___aircraft;
                 if (s == null || a == null || !DragonLoadout.Is(s.WeaponInfo)) return true;
                 if (!GameManager.IsLocalAircraft(a)) return false;
-                bool held = Time.unscaledTime - lastTrigger < 0.2f;
-                lastTrigger = Time.unscaledTime;
-                if (held || a.remoteSim || s.SafetyIsOn(a) || !s.Ready()) return false;
+                // The game calls this in every frame while the button is down.
+                var press = trigger.Pull(GameManager.playerInput.GetButtonDown("Fire"), a.persistentID.Id, Time.timeSinceLevelLoad);
+                if (press == DragonPress.Wait) Say("the pallet is still on its way out");
+                if (press != DragonPress.Drop || a.remoteSim || s.SafetyIsOn(a) || !s.Ready()) return false;
                 var targets = Selected(__instance, a);
                 var drop = Judge(a, targets, out var about);
                 if (drop != DragonDrop.Ok) { Tell(a, about, drop); return false; }
@@ -154,6 +157,12 @@ namespace Mafat
                 s.LaunchMount(a, targets[0], Place(a.NetworkHQ, targets[0]));
                 return false;
             }
+        }
+
+        /// <summary>A pallet of this player's plane starts moving: no other one until it is out.</summary>
+        internal static void Leaving(Unit owner, int fromRear)
+        {
+            if (owner is Aircraft a && GameManager.IsLocalAircraft(a)) trigger.Dropped(a.persistentID.Id, Time.timeSinceLevelLoad, fromRear);
         }
 
         [HarmonyPatch(typeof(WeaponStation), nameof(WeaponStation.LaunchMount))]

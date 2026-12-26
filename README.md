@@ -73,6 +73,9 @@ Up to 120 km, with its own radar and a second boost for the end of the flight. O
 **Dragon: pallet of six cruise missiles (C-75, and the MC-260 if that mod is installed)**
 Select up to 6 ground units, ships or buildings and drop the pallet from the cargo bay, at least 1,000 m above the ground. It hangs under a parachute while the missiles leave one after another, open their wings, start their engines, fly high and dive. Each selected target gets one missile; with fewer than 6 targets, some share. The C-75 carries 3 pallets and the MC-260 carries 2, one per press. If contact is lost, a missile flies to the last known position.
 
+**Cub C7: a flyable fighter, based on the IAI Kfir C.7**
+A single-seat delta jet with its own model, a working cockpit, drop tanks and a brake parachute. It carries the pack's Popeye, Derby-LR, Caracal, LM-50, Firefly and Chandelier. It is a separate plugin in the `Cub C7` folder inside the pack: delete that folder if you don't want the plane. Keys, weapons and numbers: [CubC7/README.md](CubC7/README.md).
+
 **Caracal: targeting pod (A-19 Brawler, Vagrant, CI-22 Cricket, Revoker, Vortex, Ifrit)**
 Shows your team ground units and ships within 20 km and aircraft within 75 km, all around, where it has a clear line of sight. Its laser marks up to 6 targets within 15 km. It hangs under the body, or under the left wing of the three fighters.
 
@@ -93,11 +96,23 @@ This also works for the Q-4D Strike, Fighter and EWAR from Aryx's Weapons Pack, 
 
 ## Install
 
-With [NOMM](https://github.com/Combat787/NuclearOptionModManager), or by hand: put `MafatWeaponsPack.dll` in `Nuclear Option\BepInEx\plugins\MafatWeaponsPack\`.
+Close the game, download `MafatWeaponsPack.zip` from the [latest release](https://github.com/Baeloha/MafatWeaponsPack/releases/latest) and unpack it into `Nuclear Option\BepInEx\plugins\MafatWeaponsPack\`, over the old files. It should look like this:
+
+```
+BepInEx\plugins\MafatWeaponsPack\
+    MafatWeaponsPack.dll
+    Cub C7\
+        CubC7.dll
+        README.md
+```
+
+If you had a separate `CubC7.dll` in `plugins`, delete it.
+
+The [NOMM](https://github.com/Combat787/NuclearOptionModManager) mod manager still has version 0.15.2, without the Cub C7. The two versions don't work together in multiplayer.
 
 ## Multiplayer
 
-- **The host and every player need the same version.** Players without it can get errors when its weapons are used. The host sees a message when a player doesn't have it.
+- **The host and every player need the same version, and all with the Cub C7 or all without it.** Players without it can get errors when its weapons are used. The host sees a message when a player doesn't have it.
 - The host runs the drones and munitions. On a host without the pack, don't load its weapons. The mod warns you.
 - Map markers for the drones and munitions are sent to their own team only. Burning flares are shown to everyone.
 
@@ -111,6 +126,6 @@ GAME_DIR="/path/to/Nuclear Option" ./build.sh
 
 ## Credits and licence
 
-- Code, LM-50, Firefly, Chandelier, Popeye, Derby-LR, Caracal and Dragon models, drawings and icons: Baeloha, [MIT licence](LICENSE). Made with substantial AI assistance (Claude).
-- The weapons reuse the game's own objects while it runs. No game assets are included in this repository or in the DLL.
+- Code, LM-50, Firefly, Chandelier, Popeye, Derby-LR, Caracal, Dragon and Cub C7 models, drawings and icons: Baeloha, [MIT licence](LICENSE). Made with substantial AI assistance (Claude).
+- The weapons reuse the game's own objects while it runs. No game assets are included in this repository or in the DLLs.
 - Aryx's Weapons Pack is by Aryx. Nothing from it is included.
