@@ -7,6 +7,7 @@ namespace Mafat
     /// Host only. The bombs keep the game's own seekers, which already fly to the last known place of a target the team can't see now.
     /// Two gaps are closed here: a target that was never spotted (only neutral units can be selected like that) is attacked where the map
     /// shows it, and a target that is out of contact at the release is not taken to be driving on.
+    /// The glide kit also gets its drag for this release here.
     /// </summary>
     internal static class MpbLastPlace
     {
@@ -29,8 +30,13 @@ namespace Mafat
         [HarmonyPatch(typeof(OpticalSeeker), nameof(OpticalSeeker.Initialize))]
         private static class Glide
         {
-            private static void Postfix(Missile ___missile, Unit? target, ref GlobalPosition ___knownPos, ref Vector3 ___knownVel) =>
+            private static void Postfix(Missile ___missile, Unit? target, ref GlobalPosition ___knownPos, ref Vector3 ___knownVel)
+            {
+                if (!MpbLoadout.Is(___missile)) return;
                 Fix(___missile, target, ref ___knownPos, ref ___knownVel);
+                var here = ___missile.GlobalPosition();
+                MpbLoadout.Brake(___missile, target != null ? here.y - ___knownPos.y : here.y, ___missile.rb.linearVelocity.magnitude);
+            }
         }
     }
 }

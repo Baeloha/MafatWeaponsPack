@@ -24,37 +24,62 @@ public class MpbTests
     public void WhereverTheAugerFits(string aircraft, string set, bool doors, int augers, MpbSlot want) =>
         Assert.Equal(want, Mpb.Slot(aircraft, set, doors, augers));
 
-    // Reach in the copy of the game's missile physics (mpb-1000/source/flight/glide.py). The HUD must not promise more; from high up it stays lower, for the 50 km from 10,000 m that the user chose.
+    // Reach with DragFrom in the copy of the game's missile physics (mpb-1000/source/flight/reach.py). The HUD must not promise more.
     [Theory]
-    [InlineData(500, 200, 9300)]
-    [InlineData(500, 300, 16900)]
-    [InlineData(1000, 200, 11800)]
-    [InlineData(1000, 250, 15600)]
-    [InlineData(1000, 300, 19400)]
-    [InlineData(3000, 250, 25900)]
-    [InlineData(5000, 200, 32200)]
-    [InlineData(5000, 250, 36500)]
-    [InlineData(5000, 300, 40300)]
+    [InlineData(1000, 450, 38800)]
+    [InlineData(2500, 250, 33500)]
+    [InlineData(500, 200, 13800)]
+    [InlineData(500, 250, 16600)]
+    [InlineData(500, 350, 24900)]
+    [InlineData(1000, 200, 17400)]
+    [InlineData(1000, 250, 19600)]
+    [InlineData(1000, 300, 24900)]
+    [InlineData(3000, 200, 34500)]
+    [InlineData(3000, 250, 37500)]
+    [InlineData(5000, 200, 43600)]
+    [InlineData(5000, 250, 45300)]
+    [InlineData(5000, 350, 55200)]
     [InlineData(7500, 250, 50100)]
-    [InlineData(10000, 200, 56400)]
-    [InlineData(10000, 250, 63500)]
-    [InlineData(15000, 200, 51100)]
+    [InlineData(10000, 200, 54700)]
+    [InlineData(10000, 250, 54700)]
+    [InlineData(12500, 250, 56900)]
     public void TheHudRangeCanBeFlown(float height, float speed, float real)
     {
         float shown = Mpb.ReachFrom(height, speed);
-        Assert.InRange(shown, Math.Min(real * 0.8f, 45000), Math.Min(real, Mpb.Reach));
+        Assert.InRange(shown, Math.Min(real * 0.5f, 45000), Math.Min(real, Mpb.Reach));
+        Assert.True(real > Mpb.AiRange(height, speed));
     }
 
     [Fact]
-    public void TheHudRangeIsWhatWasDecided()
+    public void ReachClimbsFastAndFiftyKilometersTakeTenThousandMeters()
     {
-        Assert.Equal(15000, Mpb.ReachFrom(1000, 250), 0f);
-        Assert.Equal(35000, Mpb.ReachFrom(5000, 250), 0f);
-        Assert.Equal(50000, Mpb.ReachFrom(10000, 250), 0f);
+        Assert.InRange(Mpb.ReachFrom(1000, 200), 15000, 20000);
+        Assert.Equal(18000, Mpb.ReachFrom(1000, 250), 1f);
+        Assert.InRange(Mpb.ReachFrom(2900, 240), 32000, 34000); // the user saw 24 km here in 0.16.0
+        Assert.Equal(42000, Mpb.ReachFrom(5000, 250), 1f);
+        Assert.Equal(50000, Mpb.ReachFrom(10000, 250), 1f);
+        Assert.True(Mpb.ReachFrom(9500, 400) < Mpb.Reach);
         Assert.Equal(Mpb.MinReach, Mpb.ReachFrom(-200, 0), 0f);
+        Assert.Equal(0.041f, Mpb.DragFrom(500, 250), 4);
+        Assert.Equal(0.0168f, Mpb.DragFrom(3000, 200), 4);
+        Assert.Equal(0.0301f, Mpb.DragFrom(1000, 450), 4);
+        Assert.Equal(0.082f, Mpb.DragFrom(10000, 300), 4);
+        Assert.Equal(0.005f, Mpb.DragFrom(0, 0), 4);
         Assert.Equal(15000, Mpb.NoEscapeFrom(15000, 0), 0f);
         Assert.Equal(12000, Mpb.NoEscapeFrom(15000, 30), 0f);
         Assert.Equal(0, Mpb.NoEscapeFrom(15000, 400), 0f);
+    }
+
+    // Even when the climb is paid with speed alone.
+    [Theory]
+    [InlineData(500, 250)]
+    [InlineData(1000, 300)]
+    [InlineData(3000, 250)]
+    [InlineData(5000, 300)]
+    public void ClimbingPays(float height, float speed)
+    {
+        float slower = (float)Math.Sqrt(speed * speed - 2 * 9.81 * 1000);
+        Assert.True(Mpb.ReachFrom(height + 1000, slower) >= Mpb.ReachFrom(height, speed));
     }
 
     [Fact]

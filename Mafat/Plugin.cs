@@ -13,7 +13,7 @@ namespace Mafat
     public sealed class Plugin : BaseUnityPlugin
     {
         public const string Guid = "com.baeloha.mafatweaponspack";
-        public const string Version = "0.16.0";
+        public const string Version = "0.16.2";
         private const string OldDrone = "com.baeloha.rq4dhammerhead";
         internal static bool OldDroneFound;
 

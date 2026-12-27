@@ -16,9 +16,9 @@ namespace Mafat.Core
         // The plain bomb has twice the GPO-500's mass and fins, so it falls and steers like one.
         public const float FinArea = 1.0f;
 
-        // Glide kit, tuned in a copy of the game's missile physics: 50 km from 10,000 m, 35 km from 5,000 m, 15 km from 1,000 m at 250 m/s.
-        // Never less than a computer pilot expects of a glide bomb (AiRange).
-        public const float GlideFinArea = 1.5f, GlideDrag = 0.06f, Loft = 0.10f;
+        // Glide kit. The wings let it glide much farther than ReachFrom; DragFrom brakes that down for each release, so that the reach
+        // climbs fast from 18 km at 1,000 m to 34 km at 3,000 m, and 50 km still takes about 10,000 m. Loft is what the PAB-250LR's seeker calls the climb above the straight line.
+        public const float GlideFinArea = 1.5f, Loft = 0.10f;
         public const float Reach = 50000f, MinReach = 1000f;
 
         public const float FinsOpen = 0.3f;                          // seconds after release
@@ -68,16 +68,45 @@ namespace Mafat.Core
             };
         }
 
+        // (metres above the target, metres of reach at 250 m/s)
+        private static readonly (float h, float y)[] reach = { (0, 10000), (1000, 18000), (2000, 27000), (3000, 34000), (5000, 42000), (10000, 50000) };
+
+        // (metres above the target, drag coefficient flying straight), the PAB-250LR has 0.008. Tuned in a copy of the game's missile physics.
+        private static readonly (float h, float y)[] drag =
+            { (0, 0.041f), (1000, 0.041f), (2000, 0.031f), (3000, 0.028f), (5000, 0.038f), (7500, 0.060f), (10000, 0.082f), (12500, 0.110f) };
+
+        // (metres above the target, share of the drag to take off for every m/s below 250)
+        private static readonly (float h, float y)[] slow = { (3000, 0.0080f), (5000, 0.0065f), (10000, 0.0040f) };
+
         /// <summary>
-        /// What the HUD shows as MAX for the glide kit: how far it really gets from this height above the target at this speed, a little on the safe
-        /// side and never above Reach. A line through 10 km at 0 m, 15 km at 1,000 m, 35 km at 5,000 m and 50 km at 10,000 m, all at 250 m/s.
+        /// How far the glide kit gets when released this high above the target at this speed, a little on the safe side: MAX on the HUD.
+        /// Speed counts less from higher up, so that climbing always pays, also when the aircraft slows down on the way.
         /// </summary>
         public static float ReachFrom(float height, float speed)
         {
-            float h = Math.Max(0, height);
-            float reach = h < 1000f ? 10000f + h * 5f : h < 5000f ? 15000f + (h - 1000f) * 5f : 35000f + (h - 5000f) * 3f;
-            reach = Math.Min(reach, Reach) + 76f * (Math.Min(speed, 300f) - 250f);
-            return Math.Max(MinReach, Math.Min(Reach, reach));
+            float faster = 60f * (Math.Min(speed, 300f) - 250f) + 70f * Math.Min(0, speed - 200f);
+            float m = Line(reach, height) + faster * Math.Max(0, 1 - Math.Max(0, height) / 10000f);
+            return Math.Max(MinReach, Math.Min(Reach, m));
+        }
+
+        /// <summary>The drag coefficient that goes with it, chosen once at the release.</summary>
+        public static float DragFrom(float height, float speed)
+        {
+            float off = Line(slow, height) * Math.Max(0, 250f - speed);
+            // Computer pilots drop from farther than the HUD shows when they are low and very fast.
+            off += 0.004f * Math.Max(0, 1 - Math.Max(0, height) / 3000f) * Math.Max(0, Math.Min(speed, 500f) - 350f);
+            return Math.Max(0.005f, Line(drag, height) * (1 - off));
+        }
+
+        private static float Line((float h, float y)[] points, float h)
+        {
+            if (h <= points[0].h) return points[0].y;
+            for (int i = 1; i < points.Length; i++)
+            {
+                var (a, b) = (points[i - 1], points[i]);
+                if (h <= b.h) return a.y + (b.y - a.y) * (h - a.h) / (b.h - a.h);
+            }
+            return points[points.Length - 1].y;
         }
 
         /// <summary>The same against a target that drives away at this speed: the bomb averages at least 150 m/s on its way.</summary>

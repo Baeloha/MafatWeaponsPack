@@ -28,7 +28,7 @@ Press **J** on the point again to clear it. There is one point, shared by all we
 | Chandelier | Nothing: fly toward the area and release | 300 to 3,000 m above the ground |
 | Popeye-HE, Popeye-BB | Selected ground unit, ship or building | 7.5 to 45 km at sea level, up to 90 km from 10,000 m |
 | MPB-1000 | Selected ground unit, ship or building | Dropped from above, like the PAB-250 |
-| MPB-1000G | Selected ground unit, ship or building | 15 km from 1,000 m, 35 km from 5,000 m, 50 km from 10,000 m |
+| MPB-1000G | Selected ground unit, ship or building | 18 km from 1,000 m, 34 km from 3,000 m, 42 km from 5,000 m, 50 km from 10,000 m |
 | Derby-LR | Selected aircraft, like the Scimitar | Up to 120 km |
 | Dragon | Up to 6 selected ground units, ships or buildings | 10 to 62 km from 1,000 m, up to 175 km from 10,000 m |
 

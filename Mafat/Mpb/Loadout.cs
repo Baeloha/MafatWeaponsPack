@@ -36,7 +36,7 @@ namespace Mafat
             new Kind
             {
                 Key = "Mafat_MPB1000G", Name = "MPB-1000G", Icon = "Mafat.icon_mpb1000g.png", From = "bomb_250_glide", Hash = 0x5A4D000B, Glide = true,
-                Description = "The MPB-1000 with a wing kit that opens after release. Glides about 50 km from 10,000 m, less from lower down."
+                Description = "The MPB-1000 with a wing kit that opens after release. Glides about 18 km from 1,000 m, 34 km from 3,000 m, 42 km from 5,000 m and 50 km from 10,000 m."
             }
         };
 
@@ -143,11 +143,7 @@ namespace Mafat
                     Set(missile, "finArea", k.Glide ? Mpb.GlideFinArea : Mpb.FinArea);
                     if (k.Glide)
                     {
-                        var drag = new AnimationCurve(((AnimationCurve)Get(missile, "dragCurve")).keys);
-                        var straight = drag.keys[0];
-                        straight.value = Mpb.GlideDrag;
-                        drag.MoveKey(0, straight);
-                        Set(missile, "dragCurve", drag);
+                        Brake(missile, 5000, 250); // set again at every release
                         var seeker = flight.GetComponent<OpticalSeeker>() ?? throw new InvalidOperationException("PAB-250LR has another seeker");
                         AccessTools.Field(typeof(OpticalSeeker), "loftAmount").SetValue(seeker, Mpb.Loft);
                         BigExplosion(big.GetComponent<Missile>(), missile);
@@ -198,10 +194,20 @@ namespace Mafat
             }
         }
 
+        /// <summary>Host only matters: the others follow its flight. Every bomb has its own copy of the curve.</summary>
+        internal static void Brake(Missile missile, float height, float speed)
+        {
+            var drag = new AnimationCurve(((AnimationCurve)Get(missile, "dragCurve")).keys);
+            var straight = drag.keys[0];
+            straight.value = Mpb.DragFrom(height, speed);
+            drag.MoveKey(0, straight);
+            Set(missile, "dragCurve", drag);
+        }
+
         private static object Get(Missile m, string field) => AccessTools.Field(typeof(Missile), field).GetValue(m);
         private static void Set(Missile m, string field, object value) => AccessTools.Field(typeof(Missile), field).SetValue(m, value);
 
-        // The HUD shows a range scale for every glide bomb. The game's own estimate knows neither lift nor our drag and gives twice the real reach low down.
+        // The HUD shows a range scale for every glide bomb. The game's own estimate knows neither lift nor our drag, so it says something else.
         [HarmonyPatch(typeof(Missile), nameof(Missile.CalcRange))]
         private static class HudRange
         {
