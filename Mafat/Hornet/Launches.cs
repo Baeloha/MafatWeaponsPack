@@ -40,6 +40,19 @@ namespace Mafat
         private static float Distance(GlobalPosition a, GlobalPosition b) =>
             Mathf.Sqrt((a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z));
 
+        /// <summary>Does the team's map show anything near the point that the LM-50 attacks?</summary>
+        private static bool AnyTarget(Aircraft a, GlobalPosition at)
+        {
+            if (a.NetworkHQ == null) return true;
+            foreach (var track in a.NetworkHQ.trackingDatabase.Values)
+            {
+                if (!track.TryGetUnit(out var u) || u == null || u.disabled || !HornetSeeker.Enemy(a, u)) continue;
+                if (!HornetSeeker.IsGround(u) && !HornetSeeker.IsHelicopter(u)) continue;
+                if (Distance(track.GetPosition(), at) <= (u.HasRadarEmission() ? Hornet.RadarSearchRadius : Hornet.SearchRadius)) return true;
+            }
+            return false;
+        }
+
         // Never enter the game's selected-unit salvo loop, even with multiple selections.
         [HarmonyPatch(typeof(WeaponManager), nameof(WeaponManager.Fire))]
         private static class Trigger
@@ -68,7 +81,11 @@ namespace Mafat
                 if (local) aimpoint = TeamMap.Point.GetValueOrDefault();
                 aimpoint.y = 0;
                 var reason = HornetRules.CheckLaunch(!local || TeamMap.Point.HasValue, Distance(a.GlobalPosition(), aimpoint), Count(a));
-                if (reason == HornetLaunch.Ok) return true;
+                if (reason == HornetLaunch.Ok)
+                {
+                    if (local && !AnyTarget(a, aimpoint)) Plugin.Say("LM-50: no enemy vehicle, emplacement or helicopter known within 3 km of the point. It will search there", 6);
+                    return true;
+                }
                 if (local && Time.unscaledTime >= nextMessage)
                 {
                     nextMessage = Time.unscaledTime + 1;

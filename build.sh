@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Build both DLLs, run the core tests, pack dist/MafatWeaponsPack.zip and print its sha256 (for a NOMNOM manifest).
+# Build the DLLs, run the core tests, pack dist/MafatWeaponsPack.zip and print its sha256 (for a NOMNOM manifest).
 #   ./build.sh                      # uses ../nuclear-planner/raw/game (a copy of the game files)
 #   GAME_DIR="/path/to/Nuclear Option" ./build.sh
+#   LION_DLL=/path/to/LionL1.dll ./build.sh   # also packs the Lion L1, whose source is not in this repository
 set -euo pipefail
 cd "$(dirname "$0")"
 DOTNET="$(command -v dotnet || echo "$HOME/.dotnet/dotnet")"
@@ -17,5 +18,11 @@ rm -rf dist/pack dist/MafatWeaponsPack.zip
 mkdir -p "dist/pack/Mafat Pack/Cub C7"
 cp dist/MafatWeaponsPack.dll "dist/pack/Mafat Pack/"
 cp dist/cub/CubC7.dll CubC7/README.md "dist/pack/Mafat Pack/Cub C7/"
+if [ -n "${LION_DLL:-}" ]; then
+  mkdir -p "dist/pack/Mafat Pack/Lion L1"
+  cp "$LION_DLL" LionL1/README.md "dist/pack/Mafat Pack/Lion L1/"
+else
+  echo "LION_DLL is not set: the pack has no Lion L1"
+fi
 (cd dist/pack && zip -qrX ../MafatWeaponsPack.zip "Mafat Pack")
 echo "dist/MafatWeaponsPack.zip  sha256:$(shasum -a 256 dist/MafatWeaponsPack.zip | cut -d' ' -f1)"

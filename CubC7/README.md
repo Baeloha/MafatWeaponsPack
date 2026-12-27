@@ -14,13 +14,14 @@ Computer pilots fly it too, from bases with a runway of at least 1,200 m.
 ## Weapons
 | Place | Game | Mafat | Aryx |
 |---|---|---|---|
-| Centerline | drop tank, GPO-500, GBM-500LR, GPO-2P Auger | Popeye, Derby-LR | |
-| Front and rear body | PAB-125, PAB-250, PAB-250LR | Caracal (front left) | |
-| Inner wing | drop tank, AAM-36, AGM-68 x2, ARAD-116, AGM-99, GBM-500LR, GPO-2P Auger | Popeye, Derby-LR | AGM-111 Nemesis, AGM-76 Atlatl, AGM-27 x2, AGR-37 Jester, CBO-400, MRM-S4 Broadsword |
-| Outer wing | MMR-S3, AAM-29, AGR-18 rockets | LM-50, Firefly | |
+| Centerline | drop tank, AGM-99, GPO-500, GBM-500LR, GPO-2P Auger | Popeye, Derby-LR | |
+| Front Left, Front Right | AGM-48 x2, Eyeball Mk.II x2, AGM-68, AGR-24 Kingpin x4, PAB-125, PAB-250, PAB-250LR | Caracal (left) | AGR-37 Jester, AGM-27 |
+| Rear body | PAB-125, PAB-250, PAB-250LR | | |
+| Inner wing | drop tank, AAM-36, AAM-29 x2, AGM-68 x2, AGR-24 Kingpin x12, ARAD-116, AGM-99, AShM-300, CBO-400, GBM-500LR, GPO-2P Auger | Popeye, Derby-LR | AGR-37 Jester (x1, x2), AGM-27 x2, AGM-76 Atlatl, AGM-111 Nemesis, MRM-S4 Broadsword |
+| Outer wing | MMR-S3, AAM-29, AGM-48 x2, Eyeball Mk.II x2, AGR-18 rockets | LM-50, Firefly | AGR-37 Jester, AGM-27, MRM-S4 Broadsword |
 
 
-The Mafat Chandelier goes next to the bombs. The Aryx column appears only with Aryx's Weapons Pack installed.
+The default loadout is mixed: guns, drop tank, 4 AGM-48, 4 AGM-68 and 2 AAM-29. The pack's Chandelier goes next to the bombs, and the MPB-1000 and MPB-1000G go where the GPO-2P Auger fits. The Aryx column appears only with Aryx's Weapons Pack installed.
 
 ## Keys
 Change them in `BepInEx/config/com.baeloha.cubc7.cfg`. Joystick buttons work too.

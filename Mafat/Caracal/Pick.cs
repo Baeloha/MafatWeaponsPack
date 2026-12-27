@@ -59,7 +59,7 @@ namespace Mafat
 
         private static bool Hurts(WeaponInfo w, Unit u)
         {
-            if (HornetLoadout.Is(w) && !(u is GroundVehicle)) return false; // it hunts vehicles and helicopters only
+            if (HornetLoadout.Is(w) && !HornetSeeker.IsGround(u)) return false; // it hunts vehicles, emplacements and helicopters only
             return StrikeWeapon.FitsType(w, u) && StrikeWeapon.FitsNow(w, u);
         }
     }

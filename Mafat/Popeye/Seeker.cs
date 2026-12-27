@@ -28,7 +28,6 @@ namespace Mafat
             cruise = PopeyeRules.CruiseHeight(here.y, HornetSeeker.Ground(here.x, here.z));
             flying = assigned = true;
             born = Time.timeSinceLevelLoad;
-            missile.Arm();
             if (prey != null) missile.SetTarget(prey);
         }
 
@@ -37,11 +36,17 @@ namespace Mafat
             if (missile.disabled) return;
             if (!flying || !assigned) { missile.Detonate(Vector3.up, false, false); return; }
             float dt = Time.fixedDeltaTime;
-            if (!missile.IsTangible() && missile.timeSinceSpawn > 0.5f) missile.SetTangible(true);
             if (Time.timeSinceLevelLoad - born > Popeye.MaxFlight) { missile.Detonate(Vector3.up, true, false); return; }
 
             Look();
             var here = missile.GlobalPosition();
+            bool gone = Away(missile, out float fromJet, out bool separating);
+            if (!missile.IsTangible() && (diving || Release.Clear(gone, fromJet, separating)))
+            {
+                missile.SetTangible(true);
+                missile.Arm();
+                Plugin.Log.LogInfo($"[Popeye {missile.persistentID.Id}] armed {missile.timeSinceSpawn:0.0} s after release, {(gone ? "aircraft gone" : $"{fromJet:0} m from the aircraft")}");
+            }
             float ground = HornetSeeker.Ground(track.X, track.Z);
             if (track.Y < ground) track.Y = ground;
             float dx = track.X - here.x, dz = track.Z - here.z;
@@ -54,7 +59,7 @@ namespace Mafat
             }
 
             float distance = Mathf.Sqrt(dx * dx + (track.Y - here.y) * (track.Y - here.y) + dz * dz);
-            if (PopeyeRules.Hit(distance) || here.y <= ground + 2f)
+            if (PopeyeRules.Hit(distance) || PopeyeRules.AtGround(diving, here.y, ground))
             {
                 missile.Detonate(-missile.transform.forward, true, false);
                 return;
@@ -63,15 +68,29 @@ namespace Mafat
             var want = diving
                 ? PopeyePath.Dive(dx, track.Y - here.y, dz, Popeye.DiveSpeed, dt)
                 : PopeyePath.Cruise(dx, cruise - here.y, dz, Popeye.CruiseSpeed);
-            float change = (diving ? Popeye.DiveAcceleration : Popeye.CruiseAcceleration) * dt;
+            float acceleration = diving ? Popeye.DiveAcceleration : Popeye.CruiseAcceleration;
             var v = missile.rb.linearVelocity;
-            var next = PopeyePath.Turn((v.x, v.y, v.z), want, change);
+            float above = missile.IsTangible() ? float.MaxValue : here.y - HornetSeeker.Ground(here.x, here.z);
+            var next = Release.Step((v.x, v.y, v.z), want, acceleration, missile.timeSinceSpawn, gone || diving, fromJet, above, dt);
             var velocity = new Vector3(next.x, next.y, next.z);
             missile.rb.linearVelocity = velocity;
             missile.rb.angularVelocity = Vector3.zero;
             if (missile.timeSinceSpawn > 0.4f && velocity.sqrMagnitude > 400f)
                 missile.rb.MoveRotation(Quaternion.RotateTowards(missile.rb.rotation, Quaternion.LookRotation(velocity), 90f * dt));
             missile.SetAimpoint(here + velocity * 10f, Vector3.zero);
+        }
+
+        /// <summary>How far the launching aircraft is, and whether it still exists.</summary>
+        internal static bool Away(Missile missile, out float distance, out bool separating)
+        {
+            distance = float.MaxValue;
+            separating = true;
+            var from = missile.owner;
+            if (from == null || from.disabled) return true;
+            var line = missile.transform.position - from.transform.position;
+            distance = line.magnitude;
+            separating = from.rb == null || Vector3.Dot(line, missile.rb.linearVelocity - from.rb.linearVelocity) > 0f;
+            return false;
         }
 
         private void Look()

@@ -31,7 +31,7 @@ namespace CubC7
             for (int i = 0; i < parts.Length; i++)
             {
                 var image = UnityEngine.Object.Instantiate(model.gameObject, go.transform).GetComponent<Image>();
-                image.name = parts[i]; image.sprite = Cut("status_parts.png", new Rect(i % 5 * Cell, (4 - i / 5) * Cell, Cell, Cell));
+                image.name = parts[i] == "Fighter1" ? Plugin.JsonKey : parts[i]; // the middle body is the jet itself, and the game gives that its own name image.sprite = Cut("status_parts.png", new Rect(i % 5 * Cell, (4 - i / 5) * Cell, Cell, Cell));
                 var r = image.rectTransform; r.anchorMin = r.anchorMax = r.pivot = new Vector2(.5f, .5f); r.anchoredPosition = Vector2.zero; r.sizeDelta = new Vector2(size, size);
                 r.localScale = Vector3.one; r.localRotation = Quaternion.identity; r.SetSiblingIndex(i);
                 made.Add(new PartStatusDisplay { partImage = image, redStatusThreshold = limit });

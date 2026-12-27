@@ -26,6 +26,8 @@ namespace Mafat
         private int unseen;
         private float nextLook, cruiseHeight;
         private GlobalPosition point, spot;
+        private float preyX, preyZ; // where the chosen target is, or was last seen
+        private readonly Dictionary<Unit, float> skipped = new Dictionary<Unit, float>();
         private Unit? prey;
 
         public Missile Missile => missile;
@@ -69,7 +71,10 @@ namespace Mafat
         public static bool Enemy(Unit me, Unit other) =>
             me.NetworkHQ != null && other.NetworkHQ != null && me.NetworkHQ != other.NetworkHQ;
 
-        private static bool IsHelicopter(Unit u) =>
+        /// <summary>A vehicle, or a gun or missile emplacement.</summary>
+        internal static bool IsGround(Unit u) => u is GroundVehicle || (u is Building && u.definition != null && Hornet.IsEmplacement(u.definition.jsonKey));
+
+        internal static bool IsHelicopter(Unit u) =>
             u is Aircraft a && a.pilots != null && a.pilots.Length > 0 && a.pilots[0] != null &&
             (a.pilots[0].pilotType == Pilot.PilotType.Helo || a.pilots[0].pilotType == Pilot.PilotType.Tiltwing || a.definition.jsonKey == "QuadVTOL1");
 
@@ -87,7 +92,9 @@ namespace Mafat
             if (missile.disabled) return;
             if (!flying) { missile.Detonate(Vector3.up, false, false); return; }
             float dt = Time.fixedDeltaTime;
-            if (!missile.IsTangible() && missile.timeSinceSpawn > 0.5f) missile.SetTangible(true);
+            // Solid only when clear of the aircraft: it is slower than a Brawler and climbs, so it can pass through it.
+            if (!missile.IsTangible() && missile.timeSinceSpawn > 0.5f &&
+                (task.Diving || Release.Clear(PopeyeSeeker.Away(missile, out float fromAircraft, out bool separating), fromAircraft, separating))) missile.SetTangible(true);
 
             var here = missile.GlobalPosition();
             if (Time.timeSinceLevelLoad >= nextLook)
@@ -104,7 +111,9 @@ namespace Mafat
                 arrived = Rules.InFootprint(here.x - point.x, here.z - point.z, e.x, e.z, Hornet.ArrivalRadius);
             }
             bool wasDiving = task.Diving;
+            var before = task.Phase;
             task.Step(dt, arrived, prey != null, sees);
+            if (task.Phase != before) Report(here);
             if (task.Diving && !wasDiving) StartDive();
 
             (float x, float y, float z) want;
@@ -119,7 +128,7 @@ namespace Mafat
             else
             {
                 want = task.Phase == HornetPhase.Approach && prey != null
-                    ? HornetPath.Cruise(prey.GlobalPosition().x - here.x, cruiseHeight - here.y, prey.GlobalPosition().z - here.z, Hornet.TransitSpeed)
+                    ? HornetPath.Cruise(preyX - here.x, cruiseHeight - here.y, preyZ - here.z, Hornet.TransitSpeed)
                     : path.Patrol(here.x - point.x, here.y, here.z - point.z, cruiseHeight, task.Phase == HornetPhase.Loiter);
                 change = Hornet.CruiseAcceleration * dt;
             }
@@ -154,21 +163,43 @@ namespace Mafat
             foreach (var u in UnitRegistry.allUnits)
             {
                 if (u == null || u.disabled || !Enemy(missile, u)) continue;
-                bool vehicle = u is GroundVehicle, helicopter = IsHelicopter(u);
+                bool vehicle = IsGround(u), helicopter = IsHelicopter(u);
                 if (!vehicle && !helicopter) continue;
-                var p = u.GlobalPosition();
-                if (!Rules.InFootprint(point.x, point.z, p.x, p.z, Hornet.RadarSearchRadius)) continue;
                 var track = missile.NetworkHQ.GetTrackingData(u.persistentID);
+                bool sight = Sees(u), knows = track != null && track.Observed(), emitting = u.HasRadarEmission();
+                bool remembered = track != null && !sight && !knows && !emitting;
+                var p = remembered ? track!.GetPosition() : u.GlobalPosition();
+                if (!Rules.InFootprint(point.x, point.z, p.x, p.z, Hornet.RadarSearchRadius)) continue;
                 units.Add(u);
                 contacts.Add(new Contact
                 {
                     X = p.x, Z = p.z, Enemy = true, Alive = true, Vehicle = vehicle, Helicopter = helicopter,
-                    TeamKnows = track != null && track.Observed(), Visible = Sees(u), Emitting = u.HasRadarEmission()
+                    TeamKnows = knows, Visible = sight, Emitting = emitting, Remembered = remembered,
+                    Skipped = skipped.TryGetValue(u, out var until) && Time.timeSinceLevelLoad < until
                 });
             }
             int best = HornetRules.Choose(contacts, here.x, here.z, point.x, point.z);
-            if (best >= 0) { prey = units[best]; sees = contacts[best].Visible; }
+            if (best >= 0)
+            {
+                var c = contacts[best];
+                if (HornetRules.GiveUp(c.Visible, c.X - here.x, c.Z - here.z)) skipped[units[best]] = Time.timeSinceLevelLoad + Hornet.SkipTime;
+                else { prey = units[best]; sees = c.Visible; preyX = c.X; preyZ = c.Z; }
+            }
             units.Clear();
+        }
+
+        /// <summary>One line in the log per change, to see afterwards why it did or did not attack.</summary>
+        private void Report(GlobalPosition here)
+        {
+            string what = task.Phase switch
+            {
+                HornetPhase.Loiter => "circling, no target",
+                HornetPhase.Approach => $"flying to {prey!.unitName}, not in sight yet",
+                HornetPhase.Dive => $"diving on {prey!.unitName}",
+                HornetPhase.FinalDive => "time is up, diving on the point",
+                _ => task.Phase.ToString()
+            };
+            Plugin.Log.LogInfo($"[LM-50 {missile.persistentID.Id}] {what}; {Mathf.Sqrt((here.x - point.x) * (here.x - point.x) + (here.z - point.z) * (here.z - point.z)):0} m from the point, {task.TimeLeft:0} s left");
         }
 
         private void StartDive()

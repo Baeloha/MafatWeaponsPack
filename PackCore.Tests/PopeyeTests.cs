@@ -51,6 +51,56 @@ public class PopeyeTests
     }
 
     [Fact]
+    public void ReleasedBelowATargetOnAHillItDoesNotExplode()
+    {
+        Assert.False(PopeyeRules.AtGround(false, 300, 1200));
+        Assert.True(PopeyeRules.AtGround(true, 1201, 1200));
+        Assert.False(PopeyeRules.AtGround(true, 1300, 1200));
+    }
+
+    [Theory]
+    [InlineData(true, 0, false, true)]
+    [InlineData(false, 5, true, false)]
+    [InlineData(false, 60, false, false)]
+    [InlineData(false, 60, true, true)]
+    [InlineData(false, 151, false, true)]
+    public void SolidAndArmedOnlyClearOfTheJet(bool gone, float distance, bool separating, bool want) =>
+        Assert.Equal(want, Release.Clear(gone, distance, separating));
+
+    // The jet flies straight on. The same steps as PopeyeSeeker.Seek.
+    [Theory]
+    [InlineData(150, 300)]
+    [InlineData(250, 40)]
+    [InlineData(300, 3000)]
+    [InlineData(400, 3000)]
+    [InlineData(450, 8000)]
+    [InlineData(600, 8000)]
+    public void NeverComesBackUpIntoTheJet(float speed, float height)
+    {
+        const float dt = 0.02f;
+        float x = 0, y = height - 1.5f, jet = 0;
+        (float x, float y, float z) v = (speed, 0, 0);
+        bool armed = false;
+        for (int i = 0; i * dt < 30; i++)
+        {
+            float t = i * dt, dx = x - jet, dy = y - height, distance = MathF.Sqrt(dx * dx + dy * dy);
+            bool separating = dx * (v.x - speed) + dy * v.y > 0;
+            if (Release.Clear(false, distance, separating))
+            {
+                armed = true;
+                Assert.True(distance > 50);
+                break;
+            }
+            Assert.True(y > 20, $"sank to {y:0} m");
+            if (t > 1 && MathF.Abs(dx) < 15) Assert.True(dy < -3, $"{dy:0.0} m under the jet at {t:0.0} s");
+            var want = PopeyePath.Cruise(45000 - x, PopeyeRules.CruiseHeight(height, 0) - y, 0, Popeye.CruiseSpeed);
+            v = Release.Step(v, want, Popeye.CruiseAcceleration, t, false, distance, y, dt);
+            x += v.x * dt; y += v.y * dt; jet += speed * dt;
+        }
+        Assert.True(armed, "never armed");
+    }
+
+    [Fact]
     public void SurfaceTargetsOnly()
     {
         Assert.True(PopeyeRules.Surface(true, false, false));

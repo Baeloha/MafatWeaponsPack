@@ -36,36 +36,42 @@ namespace CubC7
                 return list;
             }
 
+            string[] front = { "AGM1_double_compact", "AGM_scanner1_double_compact", "AGM_heavy_single", "Rocket2_4Pod", "bomb_125_single", "bomb_250_single", "bomb_250_glide_single" };
             // where the shells leave: the two muzzles under the intakes
             var guns = Pair("Cannons", new List<WeaponMount> { null!, gun }, GunPlace("L", 9), GunPlace("R", 10));
             var sets = new List<HardpointSet>
             {
                 guns,
                 // one weapon per job, no double and triple versions of the same thing; Fitting.cs adds the few from other mods
-                Pair("Centerline", Options("tank", "bomb_500_single", "bomb_500_glide_single", "bomb_penetrator1"), Pylon(0, "fuselage")),
-                Pair("Front Left (or targeting pod)", Options("bomb_125_single", "bomb_250_single", "bomb_250_glide_single"), Pylon(1, "fuselage")),
-                Pair("Front Right", Options("bomb_125_single", "bomb_250_single", "bomb_250_glide_single"), Pylon(2, "fuselage")),
+                Pair("Centerline", Options("tank", "AShM2_single", "bomb_500_single", "bomb_500_glide_single", "bomb_penetrator1"), Pylon(0, "fuselage")),
+                // missiles and rockets for ground targets sit in front, where nothing hangs ahead of them; the rear pair drops bombs
+                Pair("Front Left (or targeting pod)", Options(front), Pylon(1, "fuselage")),
+                Pair("Front Right", Options(front), Pylon(2, "fuselage")),
                 Pair("Rear Body Pylons", Options("bomb_125_single", "bomb_250_single", "bomb_250_glide_single"), Pylon(3, "Fighter1"), Pylon(4, "Fighter1")),
                 // Mafat finds this pair by the AAM-36 and the Auger: both must stay, or the Popeye and Derby-LR disappear
-                Pair("Inner Wing Pylons", Options("tank", "AAM4_single", "AGM_heavy_double", "ARM1_single", "AShM2_single", "bomb_500_glide_single", "bomb_penetrator1"), Pylon(5, "wing2_L"), Pylon(6, "wing2_R")),
-                Pair("Outer Wing Pylons", Options("AAM1_single", "AAM2_single", "RocketPod1_single"), Pylon(7, "wingtip_L"), Pylon(8, "wingtip_R")),
+                Pair("Inner Wing Pylons", Options("tank", "AAM4_single", "AAM2_double", "AGM_heavy_double", "Rocket2_4Podx3", "ARM1_single", "AShM2_single", "AShM1_single", "bomb_cluster1_single", "bomb_500_glide_single", "bomb_penetrator1"), Pylon(5, "wing2_L"), Pylon(6, "wing2_R")),
+                Pair("Outer Wing Pylons", Options("AAM1_single", "AAM2_single", "AGM1_double", "AGM_scanner1_double_compact", "RocketPod1_single"), Pylon(7, "wingtip_L"), Pylon(8, "wingtip_R")),
             };
             aircraft.weaponManager.hardpointSets = sets.ToArray();
 
             Loadout.Mount Load(string name) => Loadout.Mount.FromWeaponMountSafe(name == "gun" ? gun : name == "tank" ? tank : Find(name)!);
             // the order of the names is the order of the sets above; "" is an empty place
             Loadout Full(params string[] names) => new Loadout(names.Select(n => n != "tank" && n != "gun" && Find(n) == null ? Loadout.Mount.Empty : Load(n)).ToList());
-            par.DefaultPlayerLoadout = Full("gun", "tank", "", "", "", "AAM4_single", "AAM1_single");
+            par.DefaultPlayerLoadout = Full("gun", "tank", "AGM1_double_compact", "AGM1_double_compact", "", "AGM_heavy_double", "AAM2_single"); // a bit of everything
             // computer pilots take one of these at random; the game only offers those that fit the mission's rules
             StandardLoadout Job(string name, float fuel, params string[] names) => new StandardLoadout { Name = name, loadout = Full(names), FuelRatio = fuel };
             par.StandardLoadouts = new[]
             {
                 Job("Air patrol", 1f, "gun", "tank", "", "", "", "AAM4_single", "AAM1_single"),
                 Job("Intercept", .8f, "gun", "", "", "", "", "AAM4_single", "AAM2_single"),
+                Job("Multi-role", .9f, "gun", "tank", "AGM1_double_compact", "AGM1_double_compact", "", "AGM_heavy_double", "AAM2_single"),
+                Job("Close support", .9f, "gun", "tank", "Rocket2_4Pod", "Rocket2_4Pod", "", "AGM_heavy_double", "AAM1_single"),
+                Job("Fighter-bomber", .9f, "gun", "tank", "AGM_heavy_single", "AGM_heavy_single", "bomb_250_glide_single", "AAM2_double", "AAM1_single"),
                 Job("Strike", .9f, "gun", "tank", "", "", "", "AGM_heavy_double", "AAM1_single"),
                 Job("Bombs", .9f, "gun", "", "", "", "bomb_250_glide_single", "bomb_500_glide_single", "AAM1_single"),
                 Job("Radar hunter", .9f, "gun", "tank", "", "", "", "ARM1_single", "AAM1_single"),
                 Job("Ship attack", .9f, "gun", "tank", "", "", "", "AShM2_single", "AAM1_single"),
+                Job("Long-range ship attack", .9f, "gun", "tank", "", "", "", "AShM1_single", "AAM2_single"),
             };
         }
 

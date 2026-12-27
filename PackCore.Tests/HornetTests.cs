@@ -36,6 +36,19 @@ public class HornetTests
     [InlineData("COIN", "Internal guns", true, false)]
     public void ExternalOnly(string key, string name, bool store, bool allowed) => Assert.Equal(allowed, Hornet.Fits(key, name, store));
 
+    [Theory]
+    [InlineData("Emplacement1_23mm", true)]
+    [InlineData("Emplacement1_MANPADS", true)]
+    [InlineData("Emplacement1_ATGM", true)]
+    [InlineData("Emplacement1_MG", true)]
+    [InlineData("gabionBunker1", false)]
+    [InlineData("pillbox", false)]
+    [InlineData("guardTower1", false)]
+    [InlineData("radarStation1", false)]
+    [InlineData("hangar_med", false)]
+    [InlineData(null, false)]
+    public void EmplacementsButNoOtherBuildings(string? key, bool want) => Assert.Equal(want, Hornet.IsEmplacement(key));
+
     [Fact]
     public void TakesTheNearestOfVehiclesAndHelicopters()
     {
@@ -59,6 +72,49 @@ public class HornetTests
         var hidden = Seen(1000, 0) with { Visible = false };
         Assert.False(HornetRules.IsTarget(hidden, 0, 0));
         Assert.True(HornetRules.IsTarget(hidden with { TeamKnows = true }, 0, 0));
+    }
+
+    [Fact]
+    public void VehiclesMarkedOnTheMapCountEvenWhenNobodySeesThemNow()
+    {
+        var marked = Seen(2500, 0) with { Visible = false, Remembered = true };
+        Assert.True(HornetRules.IsTarget(marked, 0, 0));
+        Assert.False(HornetRules.IsTarget(marked with { X = 3001 }, 0, 0));
+        Assert.False(HornetRules.IsTarget(marked with { Vehicle = false, Helicopter = true }, 0, 0)); // long gone
+    }
+
+    [Fact]
+    public void OneHiddenVehicleDoesNotKeepItFromTheOthers()
+    {
+        var hidden = Seen(100, 0) with { Visible = false, TeamKnows = true };
+        var list = new[] { hidden, Seen(2000, 0) };
+        Assert.Equal(0, HornetRules.Choose(list, 0, 0, 0, 0));
+        Assert.True(HornetRules.GiveUp(false, 100, 0));
+        Assert.False(HornetRules.GiveUp(true, 100, 0));
+        Assert.False(HornetRules.GiveUp(false, 251, 0));
+        list[0] = hidden with { Skipped = true };
+        Assert.Equal(1, HornetRules.Choose(list, 0, 0, 0, 0));
+        Assert.True(HornetRules.IsTarget(hidden with { Skipped = true, Visible = true }, 0, 0)); // seen after all
+    }
+
+    // Circling 800 m from the point; a vehicle was last seen 2.9 km away in the worst direction.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(5)]
+    public void GetsAboveAMarkedPlaceFromTheCircle(uint number)
+    {
+        const float dt = 0.02f;
+        var e = new HornetPath(number).Entry;
+        float x = e.x, z = e.z, tx = -e.x / 800 * 2900, tz = -e.z / 800 * 2900;
+        (float x, float y, float z) v = (e.x / 800 * 70, 0, e.z / 800 * 70);
+        for (int i = 0; i * dt < 60; i++)
+        {
+            if (HornetRules.GiveUp(false, tx - x, tz - z)) return;
+            v = HornetPath.Turn(v, HornetPath.Cruise(tx - x, 0, tz - z, Hornet.TransitSpeed), Hornet.CruiseAcceleration * dt);
+            x += v.x * dt; z += v.z * dt;
+        }
+        Assert.Fail("never got there");
     }
 
     [Fact]

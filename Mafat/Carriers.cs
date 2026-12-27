@@ -104,7 +104,7 @@ namespace Mafat
         }
 
         // Mods hang the game's weapons on mounts of their own, sometimes with a copy of the weapon's data.
-        private static bool Same(WeaponInfo? a, WeaponInfo b) =>
+        public static bool Same(WeaponInfo? a, WeaponInfo b) =>
             a != null && (a == b || (a.weaponPrefab != null && a.weaponPrefab == b.weaponPrefab));
 
         /// <summary>0 for anything that is not a bomb or missile.</summary>

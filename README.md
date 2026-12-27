@@ -27,6 +27,8 @@ Press **J** on the point again to clear it. There is one point, shared by all we
 | Armed Q-4D | Selected unit, or map point (**J**), or neither | Flies there by itself |
 | Chandelier | Nothing: fly toward the area and release | 300 to 3,000 m above the ground |
 | Popeye-HE, Popeye-BB | Selected ground unit, ship or building | 7.5 to 45 km at sea level, up to 90 km from 10,000 m |
+| MPB-1000 | Selected ground unit, ship or building | Dropped from above, like the PAB-250 |
+| MPB-1000G | Selected ground unit, ship or building | 15 km from 1,000 m, 35 km from 5,000 m, 50 km from 10,000 m |
 | Derby-LR | Selected aircraft, like the Scimitar | Up to 120 km |
 | Dragon | Up to 6 selected ground units, ships or buildings | 10 to 62 km from 1,000 m, up to 175 km from 10,000 m |
 
@@ -44,7 +46,7 @@ Release it at a selected ground unit or at a map point. It circles there at a 50
 ![Drawing of the RQ-4D](docs/photos/RQ-4D.jpg)
 
 **LM-50 Hornet: loitering munition (Chicane, Ibis, Tarantula, A-19 Brawler, CI-22 Cricket)**
-Fly up to 15 km to a map point, circle for up to 5 minutes, and dive on an enemy vehicle, air defence unit or helicopter. Two per pod, up to four in the air per player. With no target it dives on the point when the time runs out. Also fits the AH-31 Kukri and RAH-72 Knockout if those mods are installed.
+Fly up to 15 km to a map point, circle for up to 5 minutes, and dive on an enemy vehicle, air defence unit, gun or missile emplacement, or helicopter. Two per pod, up to four in the air per player. With no target it dives on the point when the time runs out. Also fits the AH-31 Kukri and RAH-72 Knockout if those mods are installed.
 
 ![LM-50 Hornet, open and folded](docs/photos/LM-50-folded-and-open.jpg)
 
@@ -67,6 +69,9 @@ The night pictures are artist's views: the light in the game may look different.
 **Popeye-HE and Popeye-BB: heavy air-to-ground missiles (Revoker, Vortex, Ifrit, A-19 Brawler)**
 One under each wing. Select a ground unit, ship or building and fire: the missile cruises high and ends in a steep dive. HE has the big blast, BB is the bunker buster. The range is 45 km at sea level and grows with your height, to 90 km from 10,000 m. The minimum is 7.5 km. If contact is lost, it flies to the last known position.
 
+**MPB-1000 and MPB-1000G: 1-ton general purpose bombs (wherever the game's GPO-2P Auger fits)**
+Optically guided, with four times the blast of the PAB-250. The G has a wing kit that opens after release and glides up to 50 km; the 3D flight display shows its range like the PAB-250LR's. Both follow slow vehicles like the game's own bombs and fly to the last known position if contact is lost. The Darkreach carries 24, the Alkyon 8. About 1 in 4 computer aircraft that can carry them do.
+
 **Derby-LR: long-range air-to-air missile (Revoker, Vortex, Ifrit, Alkyon)**
 Up to 120 km, with its own radar and a second boost for the end of the flight. One under each wing of the fighters, two in each bay of the Alkyon. Fired at an aircraft your team has lost, it flies to the last known place and searches there.
 
@@ -75,6 +80,9 @@ Select up to 6 ground units, ships or buildings and drop the pallet from the car
 
 **Cub C7: a flyable fighter, based on the IAI Kfir C.7**
 A single-seat delta jet with its own model, a working cockpit, drop tanks and a brake parachute. It carries the pack's Popeye, Derby-LR, Caracal, LM-50, Firefly and Chandelier. It is a separate plugin in the `Cub C7` folder inside the pack: delete that folder if you don't want the plane. Keys, weapons and numbers: [CubC7/README.md](CubC7/README.md).
+
+**Lion L1: a flyable strike fighter, based on the IAI Lavi**
+A single-seat jet with 11 weapon places, a 50 km radar, one 30 mm gun, a built-in jammer, a drop tank and a brake parachute. It carries the same Mafat weapons as the Cub. It is a separate plugin in the `Lion L1` folder: delete that folder if you don't want the plane. Keys, weapons and numbers: [LionL1/README.md](LionL1/README.md).
 
 **Caracal: targeting pod (A-19 Brawler, Vagrant, CI-22 Cricket, Revoker, Vortex, Ifrit)**
 Shows your team ground units and ships within 20 km and aircraft within 75 km, all around, where it has a clear line of sight. Its laser marks up to 6 targets within 15 km. It hangs under the body, or under the left wing of the three fighters.
@@ -104,21 +112,24 @@ BepInEx\plugins\Mafat Pack\
     Cub C7\
         CubC7.dll
         README.md
+    Lion L1\
+        LionL1.dll
+        README.md
 ```
 
-Delete older copies from `plugins`: the `MafatWeaponsPack` folder of earlier versions, and any separate `CubC7.dll`.
+Delete older copies from `plugins`: the `MafatWeaponsPack` folder of earlier versions, and any separate `CubC7.dll` or `LionL1.dll`.
 
-The [NOMM](https://github.com/Combat787/NuclearOptionModManager) mod manager still has version 0.15.2, without the Cub C7. The two versions don't work together in multiplayer.
+The [NOMM](https://github.com/Combat787/NuclearOptionModManager) mod manager still has version 0.15.2, without the two planes. The two versions don't work together in multiplayer.
 
 ## Multiplayer
 
-- **The host and every player need the same version, and all with the Cub C7 or all without it.** Players without it can get errors when its weapons are used. The host sees a message when a player doesn't have it.
+- **The host and every player need the same version, and the same planes: all with the Cub C7 or all without it, and the same for the Lion L1.** Players without them can get errors when their weapons are used. The host sees a message when a player doesn't have the pack.
 - The host runs the drones and munitions. On a host without the pack, don't load its weapons. The mod warns you.
 - Map markers for the drones and munitions are sent to their own team only. Burning flares are shown to everyone.
 
 ## Build
 
-Needs the .NET SDK and your own copy of the game with BepInEx 5. No game files are included here.
+Needs the .NET SDK and your own copy of the game with BepInEx 5. No game files are included here. The source of the Lion L1 is not in this repository yet, so a build of your own has everything except that plane.
 
 ```bash
 GAME_DIR="/path/to/Nuclear Option" ./build.sh
@@ -126,6 +137,6 @@ GAME_DIR="/path/to/Nuclear Option" ./build.sh
 
 ## Credits and licence
 
-- Code, LM-50, Firefly, Chandelier, Popeye, Derby-LR, Caracal, Dragon and Cub C7 models, drawings and icons: Baeloha, [MIT licence](LICENSE). Made with substantial AI assistance (Claude).
+- Code, LM-50, Firefly, Chandelier, Popeye, Derby-LR, Caracal, Dragon, MPB-1000, Cub C7 and Lion L1 models, drawings and icons: Baeloha, [MIT licence](LICENSE). Made with substantial AI assistance (Claude).
 - The weapons reuse the game's own objects while it runs. No game assets are included in this repository or in the DLLs.
 - Aryx's Weapons Pack is by Aryx. Nothing from it is included.

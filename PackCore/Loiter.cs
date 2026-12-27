@@ -11,7 +11,11 @@ namespace Mafat.Core
         public const float TransitSpeed = 120f, LoiterSpeed = 70f, Height = 500f, RingRadius = 800f;
         public const int MaxPerPlayer = 4, MaxPerAiHelicopter = 2;
         public const float AiPause = 60f; // a computer pilot waits this long before the next one
-        public const float DiveSpeed = 180f, ArrivalRadius = 150f, CruiseAcceleration = 25f, DiveAcceleration = 90f;
+        public const float DiveSpeed = 180f, ArrivalRadius = 150f, OverheadRadius = 250f, SkipTime = 60f, CruiseAcceleration = 25f, DiveAcceleration = 90f;
+
+        /// <summary>User decision: fixed AA gun, MANPADS, anti-tank and machine-gun positions count, although the game calls them
+        /// buildings. Bunkers, towers and all other buildings don't.</summary>
+        public static bool IsEmplacement(string? key) => key != null && key.StartsWith("Emplacement", StringComparison.Ordinal);
 
         public static bool Fits(string aircraft, string set, bool compatibleStore) => aircraft switch
         {
@@ -34,10 +38,12 @@ namespace Mafat.Core
     {
         public float X, Z;
         public bool Enemy, Alive;
-        public bool Vehicle, Helicopter; // everything else is never attacked
+        public bool Vehicle, Helicopter; // Vehicle: also a gun or missile emplacement. Everything else is never attacked
         public bool TeamKnows;           // on the team's picture now
         public bool Visible;             // the munition's own camera has line of sight
         public bool Emitting;            // a radar that is switched on
+        public bool Remembered;          // marked on the team's map, but nobody sees it now: X, Z are where it was last seen
+        public bool Skipped;             // the munition was above it a moment ago and could not see it
     }
 
     public static class HornetRules
@@ -46,12 +52,13 @@ namespace Mafat.Core
         public static HornetLaunch CheckLaunch(bool hasPoint, float distance, int inTheAir) =>
             !hasPoint ? HornetLaunch.NoPoint : !(distance >= 0 && distance <= Hornet.Reach) ? HornetLaunch.TooFar : inTheAir >= Hornet.MaxPerPlayer ? HornetLaunch.TooMany : HornetLaunch.Ok;
 
-        /// <summary>Inside the search area around the point, and noticed by its camera, by the team or by a radar's own signal.</summary>
+        /// <summary>Inside the search area around the point, and noticed by its camera, by the team (now or earlier) or by a radar's own signal.</summary>
         public static bool IsTarget(in Contact c, float pointX, float pointZ)
         {
             if (!c.Enemy || !c.Alive || !(c.Vehicle || c.Helicopter)) return false;
+            if (c.Skipped && !c.Visible) return false;
             float dx = c.X - pointX, dz = c.Z - pointZ, sq = dx * dx + dz * dz;
-            if (sq <= Hornet.SearchRadius * Hornet.SearchRadius && (c.Visible || c.TeamKnows)) return true;
+            if (sq <= Hornet.SearchRadius * Hornet.SearchRadius && (c.Visible || c.TeamKnows || (c.Remembered && c.Vehicle))) return true;
             return c.Emitting && sq <= Hornet.RadarSearchRadius * Hornet.RadarSearchRadius;
         }
 
@@ -70,6 +77,11 @@ namespace Mafat.Core
             }
             return best;
         }
+
+        /// <summary>Right above a place without seeing the target there: look elsewhere for <see cref="Hornet.SkipTime"/> seconds,
+        /// or one hidden vehicle would keep it from all the others.</summary>
+        public static bool GiveUp(bool visible, float dx, float dz) =>
+            !visible && dx * dx + dz * dz <= Hornet.OverheadRadius * Hornet.OverheadRadius;
 
         /// <summary>Computer helicopters: detected air defence within reach, one at a time, with a pause.</summary>
         public static bool AiMayLaunch(bool airDefence, bool detected, float distance, int inTheAir, float sinceLast) =>

@@ -477,7 +477,10 @@ namespace CubC7
 
             // the canopy: glass outside for everybody else, glass inside for the pilot
             Place("canopyHingea", at["canopyFrame"]); Place("canopyHingeb", at["canopyFrame"]); Place("canopyFrame", at["canopyFrame"]);
-            var outer = PrefabMaterial("canopyGlass_exterior"); 
+            // from outside: thin clear glass that still mirrors the sky. The Revoker's own tint is painted for its canopy and comes out dark on ours
+            var outer = Clone(Node("canopyGlass_exterior").GetComponent<Renderer>().sharedMaterials.FirstOrDefault(m => m != null && m.IsKeywordEnabled("_SURFACE_TYPE_TRANSPARENT")) ?? PrefabMaterial("canopyGlass_exterior"), "clearcanopy");
+            foreach (string n in new[] { "_BaseColor", "_Color" }) outer.SetColor(n, new Color(.62f, .72f, .72f, .09f));
+            outer.SetFloat("_Metallic", 0f); outer.SetFloat("_Smoothness", .93f);
             foreach (string n in new[] { "canopyGlass_exterior", "canopyGlass_interior", "canopyFrame_int", "canopyFrame_int_simple" }) Place(n, at["canopyFrame"]);
             var outsideOnly = new List<Renderer>();
             // the pilot's own canopy: a wide frame, two mirrors and clear glass on the parts that the game swings open
@@ -507,7 +510,8 @@ namespace CubC7
             // everybody else sees the painted frames and the tinted glass
             outsideOnly.Add(Show(Node("canopyGlass_exterior"), "hoodglass", outer)); outsideOnly.Add(Skin("canopyFrame"));
             NewChild(Node("cockpit"), "windframe", at["windframe"], outside); outsideOnly.Add(Skin("windframe"));
-            outsideOnly.Add(Show(NewChild(Node("cockpit"), "windscreen_exterior", at["windscreen"], outside), "windscreen", outer));
+            var front = Show(NewChild(Node("cockpit"), "windscreen_exterior", at["windscreen"], outside), "windscreen", outer);
+            front.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; outsideOnly.Add(front); // glass that throws a shadow leaves the cockpit dark
             outsideOnly.Add(Show(Node("cockpit_interior_simple"), "cockpit_interior_simple", SkinMaterial));
 
             Priv.Set(aircraft, "cockpitRenderers", renderers.ToArray());
@@ -518,6 +522,7 @@ namespace CubC7
 
             // game parts that point at things: the warning lights stay hidden, ours show the same and more
             var game = inner.GetComponent<Cockpit>();
+            foreach (var lever in (Array)Priv.Field(typeof(Cockpit), "throttles").GetValue(game)) Priv.Field(lever.GetType(), "range").SetValue(lever, 45f); // the Revoker's long arm needs 6.5 degrees, our short one would hardly move
             var screen = Priv.Get<Cockpit, GameObject>(game, "tacScreenUIPrefab");
             Priv.Set(game, "tacScreenUIPrefab", CubCockpit.ScreenLayout(screen, Holder.transform));
         }

@@ -62,10 +62,37 @@ namespace Mafat.Core
             return groundDistance <= start;
         }
 
+        /// <summary>Has it reached the target's ground? Only in the dive: before that it may well fly below a target on a hill.</summary>
+        public static bool AtGround(bool diving, float height, float targetGround) => diving && height <= targetGround + 2f;
+
         public static bool Hit(float distance) => distance <= Popeye.HitRadius;
 
         public static bool AiMayLaunch(bool found, float distance, float reach, float sinceLast) =>
             found && distance >= Popeye.MinReach && distance <= reach && sinceLast >= Popeye.AiPause;
+    }
+
+    /// <summary>The first seconds after release: get away from the launching aircraft before anything can touch or explode.</summary>
+    public static class Release
+    {
+        public const float DropTime = 0.8f, HoldTime = 3f, ClimbDistance = 40f, ClearDistance = 50f, FarDistance = 150f, LowHeight = 60f;
+
+        /// <summary>Solid and armed only from here on.</summary>
+        /// <param name="distance">to the launching aircraft</param>
+        /// <param name="separating">that distance is growing</param>
+        public static bool Clear(bool aircraftGone, float distance, bool separating) =>
+            aircraftGone || distance > FarDistance || (distance > ClearDistance && separating);
+
+        /// <summary>Falls free at the aircraft's speed first; after that it may steer, but does not climb up into the aircraft.</summary>
+        /// <param name="v">velocity now</param><param name="want">the velocity the flight asks for</param>
+        /// <param name="aboveGround">height over the ground below it: near the ground it stays level instead of sinking on</param>
+        public static (float x, float y, float z) Step((float x, float y, float z) v, (float x, float y, float z) want,
+            float acceleration, float age, bool aircraftGone, float distance, float aboveGround, float dt)
+        {
+            bool low = aboveGround < LowHeight;
+            if (!aircraftGone && age < DropTime) return (v.x, v.y - 9.81f * dt, v.z);
+            if (!aircraftGone && age < HoldTime && distance < ClimbDistance) want.y = Math.Min(want.y, low ? 0f : Math.Min(v.y, 0f));
+            return HornetPath.Turn(v, want, acceleration * dt);
+        }
     }
 
     /// <summary>Last known place of the chosen unit. Contact lost: keep flying there.</summary>

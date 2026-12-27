@@ -12,7 +12,7 @@ namespace Mafat
     {
         private const string Key = "Mafat_LM50", MountKey = "Mafat_LM50_double";
         private const int Hash = 0x5A4D0002;
-        private const string Description = "Loitering munition. Set a map point within 15 km. Searches for enemy vehicles and helicopters for five minutes, then dives on the point if no target was found. Four airborne per player.";
+        private const string Description = "Loitering munition. Set a map point within 15 km. Searches for enemy vehicles, gun and missile emplacements and helicopters for five minutes, then dives on the point if no target was found. Four airborne per player.";
         internal static bool Disabled;
         internal static MissileDefinition? Def;
         private static WeaponMount? mount;
