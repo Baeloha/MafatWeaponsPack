@@ -9,11 +9,11 @@ using UnityEngine;
 namespace Mafat
 {
     [BepInDependency(OldDrone, BepInDependency.DependencyFlags.SoftDependency)] // so that it loads first and can be seen
-    [BepInPlugin(Guid, "Mafat Weapons Pack", Version)]
+    [BepInPlugin(Guid, "Mafat Planes & Weapons Pack", Version)]
     public sealed class Plugin : BaseUnityPlugin
     {
         public const string Guid = "com.baeloha.mafatweaponspack";
-        public const string Version = "0.16.2";
+        public const string Version = "0.16.3";
         private const string OldDrone = "com.baeloha.rq4dhammerhead";
         internal static bool OldDroneFound;
 
@@ -64,7 +64,7 @@ namespace Mafat
                     Log.LogError($"[Plugin] patch {type.FullName} failed (game update?): {e}");
                 }
             }
-            Log.LogInfo($"Mafat Weapons Pack {Version} loaded; patch failures: {failed}, RQ-4D disabled: {Airframe.Disabled}, LM-50 disabled: {HornetLoadout.Disabled}, Firefly disabled: {FireflyLoadout.Disabled}, Chandelier disabled: {ChandelierLoadout.Disabled}, Caracal disabled: {CaracalLoadout.Disabled}, Popeye disabled: {PopeyeLoadout.Disabled}, Derby-LR disabled: {DerbyLoadout.Disabled}, Dragon disabled: {DragonLoadout.Disabled}, MPB-1000 disabled: {MpbLoadout.Disabled}, Q-4D targets disabled: {StrikeWeapon.Disabled}");
+            Log.LogInfo($"Mafat Planes & Weapons Pack {Version} loaded; patch failures: {failed}, RQ-4D disabled: {Airframe.Disabled}, LM-50 disabled: {HornetLoadout.Disabled}, Firefly disabled: {FireflyLoadout.Disabled}, Chandelier disabled: {ChandelierLoadout.Disabled}, Caracal disabled: {CaracalLoadout.Disabled}, Popeye disabled: {PopeyeLoadout.Disabled}, Derby-LR disabled: {DerbyLoadout.Disabled}, Dragon disabled: {DragonLoadout.Disabled}, MPB-1000 disabled: {MpbLoadout.Disabled}, Q-4D targets disabled: {StrikeWeapon.Disabled}");
         }
 
         private void Update()
@@ -72,7 +72,7 @@ namespace Mafat
             if (OldDroneFound && GameManager.GetLocalAircraft(out _))
             {
                 OldDroneFound = false; // say it once
-                Say("Delete the separate RQ-4D mod: it is part of the Mafat Weapons Pack now", 10);
+                Say("Delete the separate RQ-4D mod: it is part of the Mafat Planes & Weapons Pack now", 10);
             }
             if (Airframe.Disabled && HornetLoadout.Disabled && FireflyLoadout.Disabled && StrikeWeapon.Disabled && CaracalLoadout.Disabled && PopeyeLoadout.Disabled && DerbyLoadout.Disabled && DragonLoadout.Disabled && MpbLoadout.Disabled) return;
             Carriers.Tick();

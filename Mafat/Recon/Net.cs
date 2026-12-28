@@ -90,8 +90,8 @@ namespace Mafat
             }
             if (answered || warned || Time.unscaledTime - helloTime < HelloWait || !GameManager.GetLocalAircraft(out _)) return;
             warned = true;
-            Plugin.Say("This host doesn't have the Mafat Weapons Pack: don't load its weapons here", 10);
-            Plugin.Log.LogWarning("[Net] the host did not answer: no Mafat Weapons Pack there");
+            Plugin.Say("This host doesn't have the Mafat Planes & Weapons Pack: don't load its weapons here", 10);
+            Plugin.Log.LogWarning("[Net] the host did not answer: no Mafat Planes & Weapons Pack there");
         }
 
         private static void OnClient(INetworkPlayer _, ReconMessage msg)
@@ -100,7 +100,7 @@ namespace Mafat
             if (d.Length == 2 && d[0] == (byte)MsgKind.HelloReply)
             {
                 answered = true;
-                if (d[1] != Wire.Version) Plugin.Say("Mafat Weapons Pack: the host has a different version", 10);
+                if (d[1] != Wire.Version) Plugin.Say("Mafat Planes & Weapons Pack: the host has a different version", 10);
             }
             else if (Wire.TryDrone(d, out var info)) TeamMap.Receive(info);
         }
@@ -198,8 +198,8 @@ namespace Mafat
                 if (since < 0 || Time.unscaledTime - since < HelloWait || !conn.TryGetPlayer<Player>(out var p)) continue;
                 firstSeen[conn] = -1; // say it once
                 var name = p.GetDisplayName(PlayerNameContext.Other);
-                Plugin.Say($"{name} doesn't have this Mafat Weapons Pack version: its weapons can cause errors for them", 10);
-                Plugin.Log.LogWarning($"[Net] {name} has no Mafat Weapons Pack, or another version");
+                Plugin.Say($"{name} doesn't have this Mafat Planes & Weapons Pack version: its weapons can cause errors for them", 10);
+                Plugin.Log.LogWarning($"[Net] {name} has no Mafat Planes & Weapons Pack, or another version");
             }
         }
     }

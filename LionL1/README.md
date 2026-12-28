@@ -1,9 +1,9 @@
 # Lion L1
 
-A flyable single-seat strike fighter based on the IAI Lavi, for Nuclear Option 0.35 with BepInEx 5. It comes with the Mafat Weapons Pack, in its own `Lion L1` folder.
+A flyable single-seat strike fighter based on the IAI Lavi, for Nuclear Option 0.35 with BepInEx 5. It comes with the Mafat Planes & Weapons Pack, in its own `Lion L1` folder.
 A fan-made mod with no connection to IAI or to Shockfront Studios. The model, paints and pictures are our own. No game files are included.
 
-It is new: the first build has flown well in the game, and the split middle screen (0.1.2) has not been tried there yet. Please report anything odd as an issue.
+It is new: an earlier build has flown well in the game. The split middle screen (0.1.2) and the rearranged lines under the glass sight (0.1.3) have not been tried there yet. Please report anything odd as an issue.
 
 Find it in the aircraft list and the encyclopedia: rank 3, $75m, five paints. It starts from land airbases, not from carriers.
 

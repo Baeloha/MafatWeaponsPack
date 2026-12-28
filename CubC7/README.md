@@ -1,6 +1,6 @@
 # Cub C7
 
-A flyable single-seat delta fighter based on the IAI Kfir C.7, for Nuclear Option 0.35 with BepInEx 5. It comes with the Mafat Weapons Pack, in its own `Cub C7` folder.
+A flyable single-seat delta fighter based on the IAI Kfir C.7, for Nuclear Option 0.35 with BepInEx 5. It comes with the Mafat Planes & Weapons Pack, in its own `Cub C7` folder.
 A fan-made mod with no connection to IAI or to Shockfront Studios. The model, paints and pictures are our own. No game files are included.
 
 Find it in the aircraft list and the encyclopedia: rank 2, $50m, both sides. It starts from land airbases, small ones with only open revetments too, but not from carriers. On a very short runway take a light load.

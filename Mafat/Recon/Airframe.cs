@@ -105,7 +105,7 @@ namespace Mafat
             info.name = MountKey;
             info.weaponName = info.shortName = "Q-4D (Recon)";
             Icons.Set(info, "Mafat.icon_rq4d.png");
-            info.description = "Reconnaissance drone in airdrop configuration. Select a ground unit, ship or building, or set a recon point on the map, then release.";
+            info.description = "Reconnaissance drone in airdrop configuration, two per bay selection. Select a ground unit, ship or building, or set a recon point on the map, then release.";
             info.SetCostPerRound(Price);
 
             var mountPrefab = UnityEngine.Object.Instantiate(baseMount.prefab, holder.transform);
@@ -120,7 +120,8 @@ namespace Mafat
             var wm = UnityEngine.Object.Instantiate(baseMount);
             wm.name = MountKey;
             wm.jsonKey = MountKey;
-            wm.mountName = "Q-4D (Recon)";
+            // A bay choice fills its left and right hardpoint with one drone each. The game only counts drones per hardpoint, so it would not show the 2.
+            wm.mountName = "Q-4D (Recon) x2";
             wm.info = info;
             wm.prefab = mountPrefab;
 

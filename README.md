@@ -1,110 +1,147 @@
-# Mafat Weapons Pack
+<div align="center">
 
-New drones and munitions for [Nuclear Option](https://store.steampowered.com/app/2168680/Nuclear_Option/) 0.35 (BepInEx 5).
+# Mafat Planes &amp; Weapons Pack
 
-![LM-50 Hornet in flight](docs/photos/LM-50.jpg)
+**Two flyable fighters, eleven weapons and a targeting pod for [Nuclear Option](https://store.steampowered.com/app/2168680/Nuclear_Option/) 0.35**
 
-**[Download the mod](https://github.com/Baeloha/MafatWeaponsPack/releases/latest)** · **[Read the brochure (PDF, 12 pages, covers version 0.6.0)](docs/Mafat-Weapons-Pack-brochure.pdf)**
+[**Download**](https://github.com/Baeloha/MafatWeaponsPack/releases/latest) · [**Brochure (PDF)**](docs/Mafat-Weapons-Pack-brochure.pdf) · [Install](#install) · [How to aim](#how-to-aim) · [Multiplayer](#multiplayer)
 
-> A fan-made mod. The name is a nod only: it has no connection to any real organization, including the Israeli defence R&D directorate, or to Shockfront Studios.
+![Lion L1 and Cub C7, with the Cub firing a Derby-LR](docs/photos/Lion-L1-and-Cub-C7.jpg)
 
-## How to use it: the J key
+</div>
 
-Most weapons in the pack fly to a **target point** that you set on the map:
+> A fan-made BepInEx 5 mod, until version 0.16.2 called Mafat Weapons Pack. The name is a nod only: it has no connection to any real organization, including the Israeli defence R&D directorate and IAI, or to Shockfront Studios. All pictures here were made outside the game with the mod's own models and drawings.
 
-1. Open the full map.
-2. Point at a spot with the mouse and press **J**.
-3. Close the map. The flight display shows where the point is and how far.
-4. Select the weapon, fly within range and fire.
+## The brochure
 
-Press **J** on the point again to clear it. There is one point, shared by all weapons that use one.
+Every plane and weapon with its numbers, limits and how to use it: **[read all 28 pages (PDF)](docs/Mafat-Weapons-Pack-brochure.pdf)**.
 
-| Weapon | Aim with | Range or height |
+<a href="docs/Mafat-Weapons-Pack-brochure.pdf"><img src="docs/photos/brochure-cover.jpg" width="24%" alt="Brochure cover"> <img src="docs/photos/brochure-lion.jpg" width="24%" alt="The Lion L1's three screens"> <img src="docs/photos/brochure-mpb.jpg" width="24%" alt="The MPB-1000 in detail"> <img src="docs/photos/brochure-together.jpg" width="24%" alt="How the whole pack works together"></a>
+
+## The planes
+
+<table>
+<tr>
+<td width="50%"><img src="docs/photos/Lion-L1.jpg" alt="Lion L1"></td>
+<td width="50%"><img src="docs/photos/Cub-C7.jpg" alt="Cub C7"></td>
+</tr>
+<tr>
+<td valign="top"><b>Lion L1</b>: strike fighter based on the IAI Lavi. It carries more, sees farther and turns harder than the Cub.</td>
+<td valign="top"><b>Cub C7</b>: multi-role delta fighter based on the IAI Kfir C.7. Fast in a straight line, and cheaper.</td>
+</tr>
+<tr>
+<td><img src="docs/photos/Lion-cockpit.jpg" alt="Lion L1 cockpit with three screens"></td>
+<td><img src="docs/photos/Cub-cockpit.jpg" alt="Cub C7 cockpit with two screens"></td>
+</tr>
+</table>
+
+| | Lion L1 | Cub C7 |
 |---|---|---|
-| LM-50 Hornet | Map point (**J**) | Within 15 km |
-| Firefly | Selected unit, or map point (**J**) | Within 10 km |
-| RQ-4D Hammerhead | Selected ground unit, ship or building, or map point (**J**) | Flies there by itself |
-| Armed Q-4D | Selected unit, or map point (**J**), or neither | Flies there by itself |
-| Chandelier | Nothing: fly toward the area and release | 300 to 3,000 m above the ground |
-| Popeye-HE, Popeye-BB | Selected ground unit, ship or building | 7.5 to 45 km at sea level, up to 90 km from 10,000 m |
-| MPB-1000 | Selected ground unit, ship or building | Dropped from above, like the PAB-250 |
-| MPB-1000G | Selected ground unit, ship or building | 18 km from 1,000 m, 34 km from 3,000 m, 42 km from 5,000 m, 50 km from 10,000 m |
-| Derby-LR | Selected aircraft, like the Scimitar | Up to 120 km |
-| Dragon | Up to 6 selected ground units, ships or buildings | 10 to 62 km from 1,000 m, up to 175 km from 10,000 m |
+| Price and rank | $75 million, rank 3 | $50 million, rank 2 |
+| Weapon places | 11 | 9 |
+| Top speed, simulated | 1,930 km/h high up, 1,370 at sea level | 2,300 km/h high up, 1,560 at sea level |
+| Turning | 9 g light, about 7 g loaded | About 7 g |
+| Radar | 50 km | 35 km |
+| Gun | One 30 mm, 150 rounds | Two 30 mm, 140 rounds each |
+| Also has | Built-in radar jammer, three screens | Up to three drop tanks, two screens |
+| Keys and weapons | [Lion L1 guide](LionL1/README.md) | [Cub C7 guide](CubC7/README.md) |
 
-A selected unit that the weapon can use comes before the map point. The LM-50 always uses the point.
+Both have a working cockpit with warning lamps and an English voice, a drop tank and a brake parachute. Both sides can buy them, computer pilots fly them too, and they start from land airbases, not from carriers.
 
-With a Caracal targeting pod on board, **J** also works in flight with the map closed: it selects the closest known enemy that the selected weapon can hurt. Press it again for the next one.
+## The weapons
 
-You can change both keys: `MapPointKey` and `PodTargetKey` in `BepInEx/config/com.baeloha.mafatweaponspack.cfg`.
+### Strike from far away
 
-## What it adds
+<table>
+<tr>
+<td width="33%"><img src="docs/photos/Popeye.jpg" alt="Popeye-HE and Popeye-BB"></td>
+<td width="33%"><img src="docs/photos/MPB-1000.jpg" alt="MPB-1000 and MPB-1000G"></td>
+<td width="33%"><img src="docs/photos/Dragon.jpg" alt="Dragon cruise missile"></td>
+</tr>
+<tr>
+<td valign="top"><b>Popeye-HE and Popeye-BB</b><br>Heavy missiles that cruise high and end in a steep dive. HE has the big blast, BB is the bunker buster.</td>
+<td valign="top"><b>MPB-1000 and MPB-1000G</b><br>1-ton bombs with four times the blast of the PAB-250. The G opens its wings and glides up to 50 km.</td>
+<td valign="top"><b>Dragon</b><br>A pallet of six cruise missiles, dropped from a cargo bay. Each selected target gets its own missile.</td>
+</tr>
+</table>
 
-**RQ-4D Hammerhead: recon drone (C-75)**
-Release it at a selected ground unit or at a map point. It circles there at a 500 m radius and shares the enemies it sees with your team: ground units within 1,250 m of it, and aircraft and missiles on its radar. It evades missiles and flies home when fuel is low.
+### Find, light and wait
 
-![Drawing of the RQ-4D](docs/photos/RQ-4D.jpg)
+<table>
+<tr>
+<td width="33%"><img src="docs/photos/RQ-4D.jpg" alt="Drawing of the RQ-4D"></td>
+<td width="33%"><img src="docs/photos/LM-50.jpg" alt="LM-50 Hornet"></td>
+<td width="33%"><img src="docs/photos/Caracal.jpg" alt="Caracal targeting pod"></td>
+</tr>
+<tr>
+<td valign="top"><b>RQ-4D Hammerhead</b><br>Recon drone. It circles over the target and shows your team the enemies it sees. One bay choice on the C-75 loads two.</td>
+<td valign="top"><b>LM-50 Hornet</b><br>Loitering munition. It circles over a map point for up to 5 minutes and dives on an enemy it finds. Two in each pod, up to four in the air per player.</td>
+<td valign="top"><b>Caracal</b><br>Targeting pod. It shows your team ground targets within 20 km and aircraft within 75 km, and marks up to 6 targets with its laser.</td>
+</tr>
+<tr>
+<td><img src="docs/photos/Firefly-at-night.jpg" alt="A Firefly flare at night"></td>
+<td><img src="docs/photos/Chandelier-at-night.jpg" alt="Three Chandelier flares at night"></td>
+<td><img src="docs/photos/Armed-Q-4D.jpg" alt="Drawing of an armed Q-4D"></td>
+</tr>
+<tr>
+<td valign="top"><b>Firefly</b><br>Illumination missile. Its flare burns for 3 minutes and shows your team every enemy vehicle, ship and building within 1.5 km, even behind hills.</td>
+<td valign="top"><b>Chandelier</b><br>Illumination bomb for jets. It hangs three flares in a line and lights about 5 x 3 km.</td>
+<td valign="top"><b>Armed Q-4D</b><br>The game's own attack drone, but now you choose its target. Works with the Q-4Ds of Aryx's Weapons Pack too.</td>
+</tr>
+</table>
 
-**LM-50 Hornet: loitering munition (Chicane, Ibis, Tarantula, A-19 Brawler, CI-22 Cricket)**
-Fly up to 15 km to a map point, circle for up to 5 minutes, and dive on an enemy vehicle, air defence unit, gun or missile emplacement, or helicopter. Two per pod, up to four in the air per player. With no target it dives on the point when the time runs out. Also fits the AH-31 Kukri and RAH-72 Knockout if those mods are installed.
+The night pictures are artist's views: the light in the game may look different.
 
-![LM-50 Hornet, open and folded](docs/photos/LM-50-folded-and-open.jpg)
+### Win the air
 
-**Firefly: illumination missile (same aircraft as the LM-50)**
-Flies to a selected unit or a map point within 10 km and opens 900 m above it. The flare burns for 3 minutes under a parachute, lights the ground and shows your team every enemy vehicle, building and ship within 1.5 km, even behind hills. Enemy aircraft are shown only when they are below the flare. It does no damage and can't be shot down. Everyone sees the light and its ring on the map, also the enemy.
+<img src="docs/photos/Derby-LR.jpg" width="49%" alt="Derby-LR in flight">
 
-![Firefly, closed and open](docs/photos/Firefly.jpg)
-![Two Fireflies on their rack](docs/photos/Firefly-rack.jpg)
-![A Firefly flare at night](docs/photos/Firefly-at-night.jpg)
+**Derby-LR**: air-to-air missile that reaches 120 km, with its own radar and a second boost for the end of the flight.
 
-**Chandelier: illumination bomb (fighters, trainers, bombers, EW-25 Medusa)**
-Opens one second after release and leaves three Firefly flares in a line ahead of you, 1 km apart. Together they light and reveal about 5 x 3 km for 3 minutes. The flares light at the height of the drop: 300 to 800 m is brightest, 3,000 m is nearly dark at first. Also fits mod aircraft that carry similar bombs.
+## How to aim
 
-![Chandelier, closed](docs/photos/Chandelier.jpg)
-![Chandelier, opening](docs/photos/Chandelier-opening.jpg)
-![Three Chandelier flares at night](docs/photos/Chandelier-at-night.jpg)
+| Weapon | Aim with | Range or height | Goes on |
+|---|---|---|---|
+| Popeye-HE, Popeye-BB | Selected ground unit, ship or building | 7.5 to 45 km at sea level, up to 90 km from 10,000 m | Lion, Cub, Revoker, Vortex, Ifrit, Brawler |
+| MPB-1000 | Selected ground unit, ship or building | Dropped from above, like the PAB-250 | Wherever the GPO-2P Auger fits |
+| MPB-1000G | Selected ground unit, ship or building | 18 km from 1,000 m, 34 km from 3,000 m, 42 km from 5,000 m, 50 km from 10,000 m | Wherever the GPO-2P Auger fits |
+| Dragon | Up to 6 selected ground units, ships or buildings | 10 to 62 km from 1,000 m, up to 175 km from 10,000 m | C-75, MC-260 (mod) |
+| Derby-LR | Selected aircraft | Up to 120 km | Lion, Cub, Revoker, Vortex, Ifrit, Alkyon |
+| LM-50 Hornet | Map point (**J**) | Within 15 km | Lion, Cub, Chicane, Ibis, Tarantula, Brawler, Cricket |
+| Firefly | Selected unit, or map point (**J**) | Within 10 km | Same as the LM-50 |
+| Chandelier | Nothing: fly toward the area and release | 300 to 3,000 m above the ground | Lion, Cub, fighters, trainers, bombers, Medusa |
+| RQ-4D Hammerhead | Selected ground unit, ship or building, or map point (**J**) | Flies there by itself | C-75, two in each bay |
+| Armed Q-4D | Selected unit, or map point (**J**), or neither | Flies there by itself | C-75 |
+| Caracal | **J** with the map closed | 20 km to the ground, 75 km in the air | Lion, Cub, Brawler, Vagrant, Cricket, Revoker, Vortex, Ifrit |
 
-The night pictures are artist's views: the light in the game may look different. If the ground stays dark, check that the game's Max Lights graphics setting isn't None.
+Many of them also go on aircraft from other mods that have a suitable pylon.
 
-**Popeye-HE and Popeye-BB: heavy air-to-ground missiles (Revoker, Vortex, Ifrit, A-19 Brawler)**
-One under each wing. Select a ground unit, ship or building and fire: the missile cruises high and ends in a steep dive. HE has the big blast, BB is the bunker buster. The range is 45 km at sea level and grows with your height, to 90 km from 10,000 m. The minimum is 7.5 km. If contact is lost, it flies to the last known position.
+**The J key, with the full map open:** point at a spot with the mouse and press **J** to set the target point. Close the map, and the flight display shows where the point is and how far. Press **J** on the point again to clear it. There is one point for all weapons that use one, and a selected unit that the weapon can use comes first. The LM-50 always uses the point.
 
-**MPB-1000 and MPB-1000G: 1-ton general purpose bombs (wherever the game's GPO-2P Auger fits)**
-Optically guided, with four times the blast of the PAB-250. The G has a wing kit that opens after release and glides up to 50 km; the 3D flight display shows its range like the PAB-250LR's. Both follow slow vehicles like the game's own bombs and fly to the last known position if contact is lost. The Darkreach carries 24, the Alkyon 8. About 1 in 4 computer aircraft that can carry them do.
+**The J key, with the map closed and a Caracal on board:** it selects the closest known enemy that the selected weapon can hurt. Press it again for the next one.
 
-**Derby-LR: long-range air-to-air missile (Revoker, Vortex, Ifrit, Alkyon)**
-Up to 120 km, with its own radar and a second boost for the end of the flight. One under each wing of the fighters, two in each bay of the Alkyon. Fired at an aircraft your team has lost, it flies to the last known place and searches there.
+Change the keys with `MapPointKey` and `PodTargetKey` in `BepInEx/config/com.baeloha.mafatweaponspack.cfg`.
 
-**Dragon: pallet of six cruise missiles (C-75, and the MC-260 if that mod is installed)**
-Select up to 6 ground units, ships or buildings and drop the pallet from the cargo bay, at least 1,000 m above the ground. It hangs under a parachute while the missiles leave one after another, open their wings, start their engines, fly high and dive. Each selected target gets one missile; with fewer than 6 targets, some share. The C-75 carries 3 pallets and the MC-260 carries 2, one per press. If contact is lost, a missile flies to the last known position.
+<details>
+<summary><b>Good to know about each weapon</b></summary>
 
-**Cub C7: a flyable fighter, based on the IAI Kfir C.7**
-A single-seat delta jet with its own model, a working cockpit, drop tanks and a brake parachute. It carries the pack's Popeye, Derby-LR, Caracal, LM-50, Firefly and Chandelier. It is a separate plugin in the `Cub C7` folder inside the pack: delete that folder if you don't want the plane. Keys, weapons and numbers: [CubC7/README.md](CubC7/README.md).
+- **Lost contact:** Popeyes, Dragons and MPB-1000s fly to the target's last known position. A Derby-LR searches there.
+- **Dragon:** drop it at least 1,000 m above the ground. With fewer than 6 targets, some missiles share. The C-75 carries 3 pallets and the MC-260 carries 2, one per press.
+- **MPB-1000:** the Darkreach carries 24, the Alkyon 8. The 3D flight display shows the G's range. Computer aircraft use these bombs too.
+- **LM-50:** with no target it dives on the point when the time runs out, even if friendly units are there.
+- **Firefly and Chandelier:** everyone sees the light and its ring on the map, also the enemy. They do no damage and can't be shot down. If the ground stays dark, check that the game's Max Lights graphics setting isn't None.
+- **Chandelier:** 300 to 800 m is brightest, and from 3,000 m it is nearly dark at first.
+- **RQ-4D:** sees ground units within 1,250 m of it, and aircraft and missiles on its radar. It evades missiles and flies home when fuel is low.
+- **Armed Q-4D:** with a selected unit it attacks only that unit until it is destroyed, and with several selected each gets its own drone. With only a map point set it attacks enemies within 5 km of it. With neither it picks its own targets. If the drone can't hurt the unit, the launch is blocked and a message says why.
+- **Caracal:** it needs a clear line of sight. Its laser reaches 15 km.
 
-**Lion L1: a flyable strike fighter, based on the IAI Lavi**
-A single-seat jet with 11 weapon places, a 50 km radar, one 30 mm gun, a built-in jammer, a drop tank and a brake parachute. It carries the same Mafat weapons as the Cub. It is a separate plugin in the `Lion L1` folder: delete that folder if you don't want the plane. Keys, weapons and numbers: [LionL1/README.md](LionL1/README.md).
-
-**Caracal: targeting pod (A-19 Brawler, Vagrant, CI-22 Cricket, Revoker, Vortex, Ifrit)**
-Shows your team ground units and ships within 20 km and aircraft within 75 km, all around, where it has a clear line of sight. Its laser marks up to 6 targets within 15 km. It hangs under the body, or under the left wing of the three fighters.
-
-**Mod aircraft**
-The Popeyes, Derby-LR and Caracal also go on aircraft from other mods that have a suitable pylon.
-
-**Target selection for armed Q-4D drones**
-The Q-4D (A2A) and (A2G) now attack the target you choose:
-
-- Select an enemy or neutral unit and release: the drone attacks only that unit until it is destroyed. Several selected: one drone each.
-- No unit selected, but a map point set: it attacks enemies within 5 km of the point, or circles there until one appears.
-- Neither: a normal Q-4D that picks its own targets.
-- If the drone can't hurt the selected unit, the launch is blocked and a message says why.
-
-This also works for the Q-4D Strike, Fighter and EWAR from Aryx's Weapons Pack, if you have it. That mod is optional.
-
-![Drawing of an armed Q-4D](docs/photos/Armed-Q-4D.jpg)
+</details>
 
 ## Install
 
-Close the game, download `MafatWeaponsPack.zip` from the [latest release](https://github.com/Baeloha/MafatWeaponsPack/releases/latest) and copy the `Mafat Pack` folder from it into `Nuclear Option\BepInEx\plugins\`. It should look like this:
+**With the mod manager:** get [NOMM](https://github.com/Combat787/NuclearOptionModManager), search for "Mafat" and install. A new version can take a while to show up there. If you copied the pack by hand before, delete that copy from `plugins` first.
+
+**By hand:** close the game, download `MafatWeaponsPack.zip` from the [latest release](https://github.com/Baeloha/MafatWeaponsPack/releases/latest) and copy the `Mafat Pack` folder from it into `Nuclear Option\BepInEx\plugins\`:
 
 ```
 BepInEx\plugins\Mafat Pack\
@@ -117,26 +154,30 @@ BepInEx\plugins\Mafat Pack\
         README.md
 ```
 
-Delete older copies from `plugins`: the `MafatWeaponsPack` folder of earlier versions, and any separate `CubC7.dll` or `LionL1.dll`.
+Delete older copies from `plugins`: the old `Mafat Pack` or `MafatWeaponsPack` folder, and any separate `CubC7.dll` or `LionL1.dll`.
 
-The [NOMM](https://github.com/Combat787/NuclearOptionModManager) mod manager still has version 0.15.2, without the two planes. The two versions don't work together in multiplayer.
+**Don't want a plane?** Delete its folder. The rest of the pack works without it.
 
 ## Multiplayer
 
-- **The host and every player need the same version, and the same planes: all with the Cub C7 or all without it, and the same for the Lion L1.** Players without them can get errors when their weapons are used. The host sees a message when a player doesn't have the pack.
+- **The host and every player need the same version and the same planes.** Players without them can get errors when the planes or weapons are used.
 - The host runs the drones and munitions. On a host without the pack, don't load its weapons. The mod warns you.
 - Map markers for the drones and munitions are sent to their own team only. Burning flares are shown to everyone.
 
 ## Build
 
-Needs the .NET SDK and your own copy of the game with BepInEx 5. No game files are included here. The source of the Lion L1 is not in this repository yet, so a build of your own has everything except that plane.
+Needs the .NET SDK and your own copy of the game with BepInEx 5. No game files are included here. The source of the weapons is in `Mafat` and `PackCore`, and the planes are in `LionL1` and `CubC7`.
 
 ```bash
 GAME_DIR="/path/to/Nuclear Option" ./build.sh
 ```
 
+## Problems and ideas
+
+Open an [issue](https://github.com/Baeloha/MafatWeaponsPack/issues), and add `BepInEx/LogOutput.log` if something went wrong.
+
 ## Credits and licence
 
-- Code, LM-50, Firefly, Chandelier, Popeye, Derby-LR, Caracal, Dragon, MPB-1000, Cub C7 and Lion L1 models, drawings and icons: Baeloha, [MIT licence](LICENSE). Made with substantial AI assistance (Claude).
-- The weapons reuse the game's own objects while it runs. No game assets are included in this repository or in the DLLs.
+- Code, planes, weapon models, drawings and icons: Baeloha, [MIT licence](LICENSE). Made with substantial AI assistance (Claude).
+- The mod reuses the game's own objects while it runs. No game assets are included in this repository or in the DLLs.
 - Aryx's Weapons Pack is by Aryx. Nothing from it is included.
