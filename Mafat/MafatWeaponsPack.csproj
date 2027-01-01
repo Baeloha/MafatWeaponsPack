@@ -10,7 +10,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>MafatWeaponsPack</AssemblyName>
     <RootNamespace>MafatWeaponsPack</RootNamespace>
-    <Version>0.16.3</Version>
+    <Version>0.16.4</Version>
     <DebugType>none</DebugType>
     <PathMap>$(MSBuildThisFileDirectory)..=/src</PathMap>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
@@ -34,6 +34,8 @@
     <EmbeddedResource Include="../models/derby.mesh" LogicalName="Mafat.derby.mesh" />
     <EmbeddedResource Include="../models/dragon.mesh" LogicalName="Mafat.dragon.mesh" />
     <EmbeddedResource Include="../models/mpb.mesh" LogicalName="Mafat.mpb.mesh" />
+    <!-- Worn paint: colour, metal, smoothness and relief of each painted set (models/worn). -->
+    <EmbeddedResource Include="../models/worn/*.jpg" LogicalName="Mafat.%(Filename).jpg" />
     <EmbeddedResource Include="../renders/icons/Caracal.png" LogicalName="Mafat.icon_caracal.png" />
     <EmbeddedResource Include="../renders/icons/Popeye-HE.png" LogicalName="Mafat.icon_popeye_he.png" />
     <EmbeddedResource Include="../renders/icons/Popeye-BB.png" LogicalName="Mafat.icon_popeye_bb.png" />

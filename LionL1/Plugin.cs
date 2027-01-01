@@ -18,7 +18,7 @@ namespace LionL1
     public sealed class Plugin : BaseUnityPlugin
     {
         public const string Guid = "com.baeloha.lionl1";
-        public const string Version = "0.1.3";
+        public const string Version = "0.1.4";
         public const string JsonKey = "Lion_L1", BaseKey = "Fighter1";
 
         internal static ManualLogSource Log = null!;

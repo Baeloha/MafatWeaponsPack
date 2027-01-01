@@ -37,6 +37,9 @@ Change them in `BepInEx/config/com.baeloha.cubc7.cfg`. Joystick buttons work too
 
 The parachute also opens by itself when you brake after touchdown with the throttle closed (can be turned off).
 
+## Takeoff
+Use full throttle. Above 85% throttle the jet gets some extra push while its wheels are on the runway, and a little help raising the nose when you pull. Both fade within 3 seconds of leaving the ground. Simulated, it needs about 670 m to reach 15 m height without weapons, and 1,180 m with 5 tons of them. New in 0.1.13 and not flown in the game yet.
+
 ## Numbers
 Empty 7,285 kg. About 1,560 km/h at sea level and 2,300 km/h high up (simulated). About 7 g. RCS 0.20. Radar 35 km.
 Two 30 mm guns with 140 rounds each. Drop tanks 800 kg each. Land at about 90 m/s (325 km/h) and use the parachute.

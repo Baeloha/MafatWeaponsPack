@@ -65,6 +65,7 @@ namespace LionL1
             par.StatusDisplay = StatusPicture.Build(baseDef.aircraftParameters.StatusDisplay);
             FarModel();
             prefab.AddComponent<LionSystems>();
+            prefab.AddComponent<TakeoffHelp>();
             prefab.AddComponent<LionCockpit>();
 
             // five paints; the key only holds the number, the texture comes from OwnPaint

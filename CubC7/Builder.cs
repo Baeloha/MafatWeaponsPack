@@ -65,6 +65,7 @@ namespace CubC7
             par.StatusDisplay = StatusPicture.Build(baseDef.aircraftParameters.StatusDisplay);
             FarModel();
             prefab.AddComponent<CubSystems>();
+            prefab.AddComponent<TakeoffHelp>();
             prefab.AddComponent<CubCockpit>();
 
             // four paints; the key only holds the number, the texture comes from OwnPaint

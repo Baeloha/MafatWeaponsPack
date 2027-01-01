@@ -3,7 +3,7 @@
 A flyable single-seat strike fighter based on the IAI Lavi, for Nuclear Option 0.35 with BepInEx 5. It comes with the Mafat Planes & Weapons Pack, in its own `Lion L1` folder.
 A fan-made mod with no connection to IAI or to Shockfront Studios. The model, paints and pictures are our own. No game files are included.
 
-It is new: an earlier build has flown well in the game. The split middle screen (0.1.2) and the rearranged lines under the glass sight (0.1.3) have not been tried there yet. Please report anything odd as an issue.
+It is new: an earlier build has flown well in the game. The split middle screen (0.1.2), the rearranged lines under the glass sight (0.1.3) and the easier takeoff (0.1.4) have not been tried there yet. Please report anything odd as an issue.
 
 Find it in the aircraft list and the encyclopedia: rank 3, $75m, five paints. It starts from land airbases, not from carriers.
 
@@ -38,6 +38,10 @@ Change them in `BepInEx/config/com.baeloha.lionl1.cfg`. Joystick buttons work to
 The Cub C7 uses the same keys. Only the jet you sit in reacts.
 The parachute also opens by itself when you brake after touchdown with the throttle closed (can be turned off).
 The radar jammer (ECM) is the Revoker's own, used the same way. Its charge is on the left screen.
+
+## Takeoff
+Use full throttle. Above 85% throttle the jet gets some extra push while its wheels are on the runway, and it fades within 3 seconds of leaving the ground. Simulated, it needs about 595 m to reach 15 m height without weapons, and 1,320 m with 5 tons of them.
+Pull gently from about 80 m/s (290 km/h). If you pull hard, the two fins under the tail can touch the runway.
 
 ## Numbers
 Empty 7,031 kg, at most 19,277 kg. Simulated: 1,370 km/h at sea level, 1,930 km/h high up, 9 g when light and about 7 g with a full load.

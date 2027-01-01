@@ -18,7 +18,7 @@ namespace CubC7
     public sealed class Plugin : BaseUnityPlugin
     {
         public const string Guid = "com.baeloha.cubc7";
-        public const string Version = "0.1.12";
+        public const string Version = "0.1.13";
         public const string JsonKey = "Cub_C7", BaseKey = "Fighter1";
 
         internal static ManualLogSource Log = null!;

@@ -79,8 +79,8 @@ Both have a working cockpit with warning lamps and an English voice, a drop tank
 <td valign="top"><b>Caracal</b><br>Targeting pod. It shows your team ground targets within 20 km and aircraft within 75 km, and marks up to 6 targets with its laser.</td>
 </tr>
 <tr>
-<td><img src="docs/photos/Firefly-at-night.jpg" alt="A Firefly flare at night"></td>
-<td><img src="docs/photos/Chandelier-at-night.jpg" alt="Three Chandelier flares at night"></td>
+<td><img src="docs/photos/Firefly.jpg" alt="Two Firefly missiles on their rack"></td>
+<td><img src="docs/photos/Chandelier.jpg" alt="Two Chandelier bombs"></td>
 <td><img src="docs/photos/Armed-Q-4D.jpg" alt="Drawing of an armed Q-4D"></td>
 </tr>
 <tr>
@@ -90,11 +90,18 @@ Both have a working cockpit with warning lamps and an English voice, a drop tank
 </tr>
 </table>
 
+<table>
+<tr>
+<td width="50%"><img src="docs/photos/Firefly-at-night.jpg" alt="A Firefly flare at night"><br>One Firefly flare at night</td>
+<td width="50%"><img src="docs/photos/Chandelier-at-night.jpg" alt="Three Chandelier flares at night"><br>The three flares of a Chandelier</td>
+</tr>
+</table>
+
 The night pictures are artist's views: the light in the game may look different.
 
 ### Win the air
 
-<img src="docs/photos/Derby-LR.jpg" width="49%" alt="Derby-LR in flight">
+<img src="docs/photos/Derby-LR.jpg" width="49%" alt="Derby-LR">
 
 **Derby-LR**: air-to-air missile that reaches 120 km, with its own radar and a second boost for the end of the flight.
 
@@ -178,6 +185,6 @@ Open an [issue](https://github.com/Baeloha/MafatWeaponsPack/issues), and add `Be
 
 ## Credits and licence
 
-- Code, planes, weapon models, drawings and icons: Baeloha, [MIT licence](LICENSE). Made with substantial AI assistance (Claude).
+- Code, planes, weapon models, drawings and icons: Baeloha, [MIT licence](LICENSE). The lettering on the weapons uses free fonts under the SIL Open Font License, see `models/fonts/LICENSES.txt`. Made with substantial AI assistance (Claude).
 - The mod reuses the game's own objects while it runs. No game assets are included in this repository or in the DLLs.
 - Aryx's Weapons Pack is by Aryx. Nothing from it is included.

@@ -9,7 +9,7 @@ namespace Mafat
     {
         public readonly BinaryReader Data;
         public readonly Vector3[] Sockets;
-        private readonly Material[] palette;
+        private Material[] palette;
         private readonly string name;
 
         public Vector3 V() => new Vector3(Data.ReadSingle(), Data.ReadSingle(), Data.ReadSingle());
@@ -38,15 +38,23 @@ namespace Mafat
                 if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", metal);
                 if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smooth);
             }
+            // Behind the plain colours: the worn paint, one set of textures each (models/paint/wornfile.py).
+            var painted = new Material[Data.ReadByte()];
+            for (int i = 0; i < painted.Length; i++)
+                painted[i] = WornPaint.Make(like.sharedMaterial, System.Text.Encoding.ASCII.GetString(Data.ReadBytes(Data.ReadByte())));
+            int plain = palette.Length;
+            Array.Resize(ref palette, plain + painted.Length);
+            painted.CopyTo(palette, plain);
         }
 
         public (Mesh, Material[]) Read(string part)
         {
             var points = new Vector3[Data.ReadUInt16()];
             var normals = new Vector3[points.Length];
-            for (int i = 0; i < points.Length; i++) { points[i] = V(); normals[i] = V(); }
+            var uv = new Vector2[points.Length];
+            for (int i = 0; i < points.Length; i++) { points[i] = V(); normals[i] = V(); uv[i] = new Vector2(Data.ReadSingle(), Data.ReadSingle()); }
             var materials = new Material[Data.ReadByte()];
-            var mesh = new Mesh { name = $"{name}_{part}", vertices = points, normals = normals, subMeshCount = materials.Length };
+            var mesh = new Mesh { name = $"{name}_{part}", vertices = points, normals = normals, uv = uv, subMeshCount = materials.Length };
             for (int i = 0; i < materials.Length; i++)
             {
                 materials[i] = palette[Data.ReadByte()];
@@ -55,6 +63,7 @@ namespace Mafat
                 mesh.SetTriangles(indices, i, false);
             }
             mesh.RecalculateBounds();
+            mesh.RecalculateTangents(); // for the small bumps of the paint
             return (mesh, materials);
         }
 
